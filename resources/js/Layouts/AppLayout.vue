@@ -22,29 +22,35 @@ const navSections = [
     {
         title: 'Network',
         items: [
-            { name: 'Interfaces', route: 'dashboard', icon: 'network', disabled: true },
-            { name: 'Firewall', route: 'dashboard', icon: 'shield', disabled: true },
-            { name: 'NAT', route: 'dashboard', icon: 'arrow-right-left', disabled: true },
-            { name: 'Routing', route: 'dashboard', icon: 'route', disabled: true },
-            { name: 'Policy', route: 'dashboard', icon: 'filter', disabled: true },
+            { name: 'Interfaces', route: 'interfaces.index', icon: 'network' },
+            { name: 'Firewall', route: 'firewall.index', icon: 'shield' },
+            { name: 'NAT', route: 'nat.source', icon: 'arrow-right-left' },
+            { name: 'Static Routes', route: 'routing.static', icon: 'route' },
+            { name: 'BGP', route: 'routing.bgp', icon: 'route' },
+            { name: 'OSPF', route: 'routing.ospf', icon: 'route' },
+            { name: 'Route Maps', route: 'policy.route-maps', icon: 'filter' },
+            { name: 'Prefix Lists', route: 'policy.prefix-lists', icon: 'filter' },
+            { name: 'AS-Path Lists', route: 'policy.as-path-lists', icon: 'filter' },
         ],
     },
     {
         title: 'Services',
         items: [
-            { name: 'DHCP', route: 'dashboard', icon: 'cable', disabled: true },
-            { name: 'DNS', route: 'dashboard', icon: 'globe', disabled: true },
-            { name: 'VPN', route: 'dashboard', icon: 'lock', disabled: true },
-            { name: 'SSH', route: 'dashboard', icon: 'terminal', disabled: true },
+            { name: 'DHCP', route: 'services.dhcp', icon: 'cable' },
+            { name: 'DNS', route: 'services.dns', icon: 'globe' },
+            { name: 'WireGuard', route: 'vpn.wireguard', icon: 'lock' },
+            { name: 'IPSec', route: 'vpn.ipsec', icon: 'lock' },
+            { name: 'SSH', route: 'services.ssh', icon: 'terminal' },
         ],
     },
     {
         title: 'System',
         items: [
-            { name: 'System', route: 'dashboard', icon: 'settings', disabled: true },
-            { name: 'PKI', route: 'dashboard', icon: 'key', disabled: true },
-            { name: 'Config', route: 'dashboard', icon: 'file-code', disabled: true },
-            { name: 'HA', route: 'dashboard', icon: 'heart-pulse', disabled: true },
+            { name: 'System', route: 'system.index', icon: 'settings' },
+            { name: 'PKI', route: 'pki.index', icon: 'key' },
+            { name: 'Config History', route: 'config.history', icon: 'file-code' },
+            { name: 'Config Editor', route: 'config.editor', icon: 'file-code' },
+            { name: 'HA / VRRP', route: 'ha.vrrp', icon: 'heart-pulse' },
         ],
     },
 ];
@@ -62,7 +68,10 @@ function logout() {
 
 function isActive(routeName) {
     try {
-        return route().current(routeName);
+        if (route().current(routeName)) return true;
+        // Match sub-routes (e.g. firewall.index matches firewall.*)
+        const prefix = routeName.replace(/\.index$/, '').replace(/\.source$/, '');
+        return route().current(prefix + '.*');
     } catch {
         return false;
     }

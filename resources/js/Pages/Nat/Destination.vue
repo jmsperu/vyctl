@@ -1,0 +1,246 @@
+<script setup>
+import { ref, computed } from 'vue';
+import { router, Link } from '@inertiajs/vue3';
+import AppLayout from '../../Layouts/AppLayout.vue';
+
+defineOptions({ layout: AppLayout });
+
+const props = defineProps({
+    node: Object,
+    rules: Object,
+    error: String,
+});
+
+const showAddForm = ref(false);
+const editingRule = ref(null);
+
+const form = ref(defaultForm());
+
+function defaultForm() {
+    return {
+        rule_number: '',
+        description: '',
+        inbound_interface: '',
+        destination_address: '',
+        destination_port: '',
+        translation_address: '',
+        translation_port: '',
+        exclude: false,
+        log: false,
+    };
+}
+
+const sortedRules = computed(() => {
+    if (!props.rules || typeof props.rules !== 'object') return [];
+    return Object.entries(props.rules)
+        .map(([num, rule]) => ({ number: parseInt(num), ...rule }))
+        .sort((a, b) => a.number - b.number);
+});
+
+function resetForm() {
+    form.value = defaultForm();
+    editingRule.value = null;
+}
+
+function editRule(rule) {
+    editingRule.value = rule.number;
+    form.value = {
+        rule_number: rule.number,
+        description: rule.description || '',
+        inbound_interface: rule['inbound-interface']?.name || '',
+        destination_address: rule.destination?.address || '',
+        destination_port: rule.destination?.port || '',
+        translation_address: rule.translation?.address || '',
+        translation_port: rule.translation?.port || '',
+        exclude: rule.exclude !== undefined,
+        log: rule.log !== undefined,
+    };
+    showAddForm.value = true;
+}
+
+function submitRule() {
+    if (editingRule.value) {
+        router.put(route('nat.destination.update', editingRule.value), form.value, {
+            onSuccess: () => {
+                showAddForm.value = false;
+                resetForm();
+            },
+        });
+    } else {
+        router.post(route('nat.destination.store'), form.value, {
+            onSuccess: () => {
+                showAddForm.value = false;
+                resetForm();
+            },
+        });
+    }
+}
+
+function deleteRule(ruleNum) {
+    if (!confirm(`Delete destination NAT rule ${ruleNum}?`)) return;
+    router.delete(route('nat.destination.destroy', ruleNum));
+}
+
+function formatDestination(rule) {
+    const parts = [];
+    if (rule.destination?.address) parts.push(rule.destination.address);
+    if (rule.destination?.port) parts.push(':' + rule.destination.port);
+    return parts.join('') || 'any';
+}
+
+function formatTranslation(rule) {
+    const parts = [];
+    if (rule.translation?.address) parts.push(rule.translation.address);
+    if (rule.translation?.port) parts.push(':' + rule.translation.port);
+    return parts.join('') || '-';
+}
+</script>
+
+<template>
+    <div>
+        <div class="mb-6 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Destination NAT</h1>
+                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+            </div>
+            <div class="flex gap-2">
+                <Link :href="route('nat.source')"
+                    class="px-4 py-2 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200">
+                    Source NAT
+                </Link>
+                <button
+                    @click="showAddForm = !showAddForm; if(!showAddForm) resetForm();"
+                    class="px-4 py-2 text-sm font-medium rounded-lg bg-primary-500 text-white hover:bg-primary-600"
+                >
+                    {{ showAddForm ? 'Cancel' : 'Add Rule' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Error state -->
+        <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-6 mb-4">
+            <h3 class="font-medium text-red-800">Error</h3>
+            <p class="text-sm text-red-600 mt-1">{{ error }}</p>
+        </div>
+
+        <!-- Add/Edit Form -->
+        <div v-if="showAddForm" class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+            <h3 class="font-semibold text-gray-900 mb-4">{{ editingRule ? `Edit Rule ${editingRule}` : 'Add Destination NAT Rule' }}</h3>
+            <form @submit.prevent="submitRule" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Rule Number</label>
+                        <input v-model="form.rule_number" type="number" min="1" :disabled="!!editingRule" required
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Inbound Interface</label>
+                        <input v-model="form.inbound_interface" type="text" placeholder="e.g. eth0"
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Description</label>
+                        <input v-model="form.description" type="text" placeholder="Rule description"
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Destination -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Destination (Match)</h4>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Address</label>
+                            <input v-model="form.destination_address" type="text" placeholder="e.g. 203.0.113.1"
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Port</label>
+                            <input v-model="form.destination_port" type="text" placeholder="e.g. 80,443"
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                        </div>
+                    </div>
+                    <!-- Translation -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Translation (To)</h4>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Address</label>
+                            <input v-model="form.translation_address" type="text" placeholder="e.g. 10.0.0.5"
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Port</label>
+                            <input v-model="form.translation_port" type="text" placeholder="e.g. 8080"
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div class="flex gap-6">
+                    <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <input type="checkbox" v-model="form.exclude" class="rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
+                        Exclude
+                    </label>
+                    <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <input type="checkbox" v-model="form.log" class="rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
+                        Log
+                    </label>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit"
+                        class="px-4 py-2 text-sm font-medium rounded-lg bg-primary-500 text-white hover:bg-primary-600">
+                        {{ editingRule ? 'Update Rule' : 'Create Rule' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Rules Table -->
+        <div class="bg-white rounded-xl border border-gray-200">
+            <div class="px-5 py-4 border-b border-gray-200">
+                <h2 class="font-semibold text-gray-900">Destination NAT Rules</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-200 bg-gray-50">
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Rule#</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Description</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Inbound IF</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Destination</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Translation</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Log</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr v-for="rule in sortedRules" :key="rule.number" class="hover:bg-gray-50">
+                            <td class="px-4 py-3 font-mono font-medium text-gray-900">{{ rule.number }}</td>
+                            <td class="px-4 py-3 text-gray-700 text-xs max-w-[200px] truncate">{{ rule.description || '' }}</td>
+                            <td class="px-4 py-3 font-mono text-gray-700 text-xs">{{ rule['inbound-interface']?.name || '-' }}</td>
+                            <td class="px-4 py-3 font-mono text-gray-700 text-xs">{{ formatDestination(rule) }}</td>
+                            <td class="px-4 py-3 font-mono text-gray-700 text-xs">{{ formatTranslation(rule) }}</td>
+                            <td class="px-4 py-3">
+                                <span v-if="rule.log !== undefined" class="text-green-600 text-xs font-medium">Yes</span>
+                                <span v-else class="text-gray-400 text-xs">No</span>
+                            </td>
+                            <td class="px-4 py-3 text-right space-x-2">
+                                <button @click="editRule(rule)" class="text-primary-500 hover:text-primary-700 text-xs font-medium">
+                                    Edit
+                                </button>
+                                <button @click="deleteRule(rule.number)" class="text-red-500 hover:text-red-700 text-xs font-medium">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div v-if="sortedRules.length === 0" class="px-5 py-8 text-center text-sm text-gray-500">
+                    No destination NAT rules configured.
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
