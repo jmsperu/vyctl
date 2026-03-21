@@ -58,6 +58,15 @@ const listenPort = ref(props.config?.port ?? '');
 const peers = ref(parsePeers(props.config));
 const saving = ref(false);
 
+const offloadOptions = [
+    { key: 'gro', hint: 'Generic Receive Offload — combines small packets into larger ones on receive' },
+    { key: 'gso', hint: 'Generic Segmentation Offload — delays segmentation of large packets for better CPU usage' },
+    { key: 'lro', hint: 'Large Receive Offload — aggregates TCP packets at the NIC before the kernel sees them' },
+    { key: 'rps', hint: 'Receive Packet Steering — distributes incoming traffic across multiple CPU cores' },
+    { key: 'sg', hint: 'Scatter-Gather — lets the NIC assemble packets from non-contiguous memory' },
+    { key: 'tso', hint: 'TCP Segmentation Offload — offloads TCP segmentation to the NIC hardware' },
+];
+
 const isEthernet = computed(() => props.interfaceType === 'ethernet');
 const isWireguard = computed(() => props.interfaceType === 'wireguard');
 const isVlan = computed(() => props.interfaceType === 'vlan' || props.interfaceName?.includes('.'));
@@ -125,8 +134,8 @@ function save() {
                 <span>/</span>
                 <span class="text-gray-900">{{ interfaceName }}</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900">Edit {{ interfaceType }} {{ interfaceName }}</h1>
-            <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Edit {{ interfaceType }} {{ interfaceName }}</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
         </div>
 
         <!-- Error state -->
@@ -137,8 +146,8 @@ function save() {
 
         <div class="space-y-6">
             <!-- VLAN Info (read-only) -->
-            <div v-if="isVlan" class="bg-white rounded-xl border border-gray-200 p-5">
-                <h2 class="font-semibold text-gray-900 mb-3">VLAN Information</h2>
+            <div v-if="isVlan" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100 mb-3">VLAN Information</h2>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">Parent Interface</div>
@@ -152,9 +161,9 @@ function save() {
             </div>
 
             <!-- Addresses -->
-            <div class="bg-white rounded-xl border border-gray-200">
-                <div class="px-5 py-4 border-b border-gray-200">
-                    <h2 class="font-semibold text-gray-900">Addresses</h2>
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">Addresses</h2>
                 </div>
                 <div class="p-5">
                     <div class="space-y-2">
@@ -184,7 +193,7 @@ function save() {
                             type="text"
                             placeholder="e.g. 192.168.1.1/24 or dhcp"
                             @keyup.enter="addAddress"
-                            class="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none font-mono"
+                            class="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none font-mono"
                         />
                         <button
                             @click="addAddress"
@@ -197,30 +206,30 @@ function save() {
             </div>
 
             <!-- General Settings -->
-            <div class="bg-white rounded-xl border border-gray-200">
-                <div class="px-5 py-4 border-b border-gray-200">
-                    <h2 class="font-semibold text-gray-900">Settings</h2>
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">Settings</h2>
                 </div>
                 <div class="p-5 space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
                         <input
                             v-model="description"
                             type="text"
                             placeholder="Interface description"
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                            class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
                         />
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">MTU</label>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">MTU</label>
                             <input
                                 v-model="mtu"
                                 type="number"
                                 min="68"
                                 max="16000"
                                 placeholder="1500"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
                             />
                         </div>
                         <div class="flex items-end pb-1">
@@ -238,17 +247,17 @@ function save() {
             </div>
 
             <!-- Ethernet Options -->
-            <div v-if="isEthernet" class="bg-white rounded-xl border border-gray-200">
-                <div class="px-5 py-4 border-b border-gray-200">
-                    <h2 class="font-semibold text-gray-900">Ethernet Options</h2>
+            <div v-if="isEthernet" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">Ethernet Options</h2>
                 </div>
                 <div class="p-5 space-y-4">
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Speed</label>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Speed</label>
                             <select
                                 v-model="speed"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none bg-white"
+                                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none bg-white"
                             >
                                 <option value="auto">Auto</option>
                                 <option value="10">10 Mbps</option>
@@ -259,10 +268,10 @@ function save() {
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Duplex</label>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Duplex</label>
                             <select
                                 v-model="duplex"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none bg-white"
+                                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none bg-white"
                             >
                                 <option value="auto">Auto</option>
                                 <option value="full">Full</option>
@@ -272,14 +281,17 @@ function save() {
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Offload</label>
-                        <div class="grid grid-cols-3 gap-3">
-                            <label v-for="(enabled, key) in offload" :key="key" class="flex items-center gap-2 cursor-pointer">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label v-for="opt in offloadOptions" :key="opt.key" class="flex items-start gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
                                 <input
-                                    v-model="offload[key]"
+                                    v-model="offload[opt.key]"
                                     type="checkbox"
-                                    class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                                    class="rounded border-gray-300 text-primary-600 focus:ring-primary-500 mt-0.5"
                                 />
-                                <span class="text-sm text-gray-700 uppercase">{{ key }}</span>
+                                <div>
+                                    <span class="text-sm font-medium text-gray-700 uppercase">{{ opt.key }}</span>
+                                    <p class="text-[11px] text-gray-400 leading-tight">{{ opt.hint }}</p>
+                                </div>
                             </label>
                         </div>
                     </div>
@@ -287,26 +299,26 @@ function save() {
             </div>
 
             <!-- WireGuard Options -->
-            <div v-if="isWireguard" class="bg-white rounded-xl border border-gray-200">
-                <div class="px-5 py-4 border-b border-gray-200">
-                    <h2 class="font-semibold text-gray-900">WireGuard Options</h2>
+            <div v-if="isWireguard" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">WireGuard Options</h2>
                 </div>
                 <div class="p-5 space-y-4">
                     <div v-if="config?.['private-key']">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Private Key</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Private Key</label>
                         <div class="px-3 py-2 text-sm bg-gray-50 rounded-lg border border-gray-200 font-mono text-gray-500">
                             ********** (configured)
                         </div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Listen Port</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Listen Port</label>
                         <input
                             v-model="listenPort"
                             type="number"
                             min="1"
                             max="65535"
                             placeholder="51820"
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                            class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
                         />
                     </div>
 

@@ -68,8 +68,8 @@ function deletePki(type, name) {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">PKI Management</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">PKI Management</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <button
                 @click="showGenerateForm = !showGenerateForm"
@@ -85,8 +85,8 @@ function deletePki(type, name) {
         </div>
 
         <!-- Generate Form -->
-        <div v-if="showGenerateForm" class="bg-white rounded-xl border border-gray-200 p-5 mb-4">
-            <h3 class="font-semibold text-gray-900 mb-4">Generate PKI Object</h3>
+        <div v-if="showGenerateForm" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-4">
+            <h3 class="font-semibold text-gray-900 dark:text-gray-100 mb-4">Generate PKI Object</h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Type</label>
@@ -134,7 +134,7 @@ function deletePki(type, name) {
         </div>
 
         <!-- Tabs -->
-        <div class="border-b border-gray-200 mb-4">
+        <div class="border-b border-gray-200 dark:border-gray-700 mb-4">
             <nav class="flex gap-4">
                 <button
                     v-for="tab in ['ca', 'certificate', 'key-pair']"
@@ -149,9 +149,9 @@ function deletePki(type, name) {
         </div>
 
         <!-- CAs -->
-        <div v-if="activeTab === 'ca'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div v-if="activeTab === 'ca'" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 border-b border-gray-200 dark:border-gray-700">
                     <tr>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Name</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Certificate</th>
@@ -180,9 +180,9 @@ function deletePki(type, name) {
         </div>
 
         <!-- Certificates -->
-        <div v-if="activeTab === 'certificate'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div v-if="activeTab === 'certificate'" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 border-b border-gray-200 dark:border-gray-700">
                     <tr>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Name</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Certificate</th>
@@ -211,9 +211,9 @@ function deletePki(type, name) {
         </div>
 
         <!-- Key Pairs -->
-        <div v-if="activeTab === 'key-pair'" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div v-if="activeTab === 'key-pair'" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 border-b border-gray-200 dark:border-gray-700">
                     <tr>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Name</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Public Key</th>

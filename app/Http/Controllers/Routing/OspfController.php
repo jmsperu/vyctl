@@ -26,8 +26,8 @@ class OspfController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['protocols', 'ospf']);
-            $ospfConfig = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['protocols', 'ospf']);
+            $ospfConfig = $this->unwrapConfig($result['data'] ?? [], ['protocols', 'ospf']);
         } catch (\Exception $e) {
             $ospfConfig = [];
         }

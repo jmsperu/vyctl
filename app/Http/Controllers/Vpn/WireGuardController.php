@@ -22,27 +22,116 @@ class WireGuardController extends Controller
 
         $client = $this->makeClient($node);
         $wgConfig = [];
-        $wgStatus = [];
+        $wgStatus = '';
         $error = null;
 
         try {
-            $wgConfig = $client->showConfig(['interfaces', 'wireguard']);
+            $result = $client->showConfigSafe(['interfaces', 'wireguard']);
+            $wgConfig = $this->unwrapConfig($result['data'] ?? [], ['interfaces', 'wireguard']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
 
+        if (!is_array($wgConfig)) {
+            $wgConfig = [];
+        }
+
         try {
-            $wgStatus = $client->show(['wireguard']);
+            $result = $client->show(['wireguard']);
+            $wgStatus = $result['data'] ?? '';
         } catch (\Exception $e) {
             // Status may not be available
         }
 
         return Inertia::render('Vpn/WireGuard', [
             'node' => $node->only('id', 'name', 'host'),
-            'wgConfig' => $wgConfig['data'] ?? [],
-            'wgStatus' => $wgStatus['data'] ?? '',
+            'wgConfig' => $wgConfig,
+            'wgStatus' => is_string($wgStatus) ? $wgStatus : json_encode($wgStatus, JSON_PRETTY_PRINT),
             'error' => $error,
         ]);
+    }
+
+    public function status()
+    {
+        $node = $this->getActiveNode();
+
+        if (!$node) {
+            return response()->json(['error' => 'No active node'], 400);
+        }
+
+        $client = $this->makeClient($node);
+
+        try {
+            $result = $client->show(['interfaces', 'wireguard']);
+            $raw = $result['data'] ?? '';
+
+            if (!is_string($raw)) {
+                $raw = json_encode($raw, JSON_PRETTY_PRINT);
+            }
+
+            $peers = $this->parseWireGuardStatus($raw);
+
+            return response()->json([
+                'peers' => $peers,
+                'raw' => $raw,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['peers' => [], 'raw' => '', 'error' => $e->getMessage()]);
+        }
+    }
+
+    protected function parseWireGuardStatus(string $output): array
+    {
+        $peers = [];
+        $currentInterface = null;
+        $currentPeer = null;
+
+        foreach (explode("\n", $output) as $line) {
+            $trimmed = trim($line);
+
+            if (preg_match('/^interface:\s*(.+)$/', $trimmed, $m)) {
+                $currentInterface = $m[1];
+                $currentPeer = null;
+                continue;
+            }
+
+            if (preg_match('/^peer:\s*(.+)$/', $trimmed, $m)) {
+                if ($currentPeer !== null) {
+                    $peers[] = $currentPeer;
+                }
+                $currentPeer = [
+                    'interface' => $currentInterface,
+                    'public_key' => $m[1],
+                    'endpoint' => null,
+                    'allowed_ips' => null,
+                    'latest_handshake' => null,
+                    'transfer_rx' => null,
+                    'transfer_tx' => null,
+                ];
+                continue;
+            }
+
+            if ($currentPeer === null) {
+                continue;
+            }
+
+            if (preg_match('/^endpoint:\s*(.+)$/', $trimmed, $m)) {
+                $currentPeer['endpoint'] = $m[1];
+            } elseif (preg_match('/^allowed ips:\s*(.+)$/', $trimmed, $m)) {
+                $currentPeer['allowed_ips'] = $m[1];
+            } elseif (preg_match('/^latest handshake:\s*(.+)$/', $trimmed, $m)) {
+                $currentPeer['latest_handshake'] = $m[1];
+            } elseif (preg_match('/^transfer:\s*(.+)\s+received,\s*(.+)\s+sent$/i', $trimmed, $m)) {
+                $currentPeer['transfer_rx'] = $m[1];
+                $currentPeer['transfer_tx'] = $m[2];
+            }
+        }
+
+        if ($currentPeer !== null) {
+            $peers[] = $currentPeer;
+        }
+
+        return $peers;
     }
 
     public function storePeer(Request $request, string $interface)

@@ -25,14 +25,15 @@ class PkiController extends Controller
         $error = null;
 
         try {
-            $pkiConfig = $client->showConfig(['pki']);
+            $result = $client->showConfigSafe(['pki']);
+            $pkiConfig = $this->unwrapConfig($result['data'] ?? [], ['pki']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
 
         return Inertia::render('Pki/Index', [
             'node' => $node->only('id', 'name', 'host'),
-            'pkiConfig' => $pkiConfig['data'] ?? [],
+            'pkiConfig' => $pkiConfig,
             'error' => $error,
         ]);
     }

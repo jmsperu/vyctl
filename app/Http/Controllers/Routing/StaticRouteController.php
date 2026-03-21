@@ -25,8 +25,8 @@ class StaticRouteController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['protocols', 'static']);
-            $staticConfig = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['protocols', 'static']);
+            $staticConfig = $this->unwrapConfig($result['data'] ?? [], ['protocols', 'static']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }

@@ -41,8 +41,8 @@ function compare() {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Compare Configurations</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Compare Configurations</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
         </div>
 
@@ -52,19 +52,19 @@ function compare() {
         </div>
 
         <!-- Revision selector -->
-        <div class="bg-white rounded-xl border border-gray-200 p-5 mb-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-4">
             <div class="flex items-end gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Revision 1</label>
-                    <select v-model="selectedRev1" class="border border-gray-300 rounded-lg px-3 py-2 text-sm min-w-[200px]">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Revision 1</label>
+                    <select v-model="selectedRev1" class="border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-lg px-3 py-2 text-sm min-w-[200px]">
                         <option v-for="c in commits" :key="c.revision" :value="c.revision">
                             Rev {{ c.revision }} - {{ c.date }} ({{ c.user }})
                         </option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Revision 2</label>
-                    <select v-model="selectedRev2" class="border border-gray-300 rounded-lg px-3 py-2 text-sm min-w-[200px]">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Revision 2</label>
+                    <select v-model="selectedRev2" class="border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-lg px-3 py-2 text-sm min-w-[200px]">
                         <option v-for="c in commits" :key="c.revision" :value="c.revision">
                             Rev {{ c.revision }} - {{ c.date }} ({{ c.user }})
                         </option>
@@ -80,9 +80,9 @@ function compare() {
         </div>
 
         <!-- Diff output -->
-        <div v-if="diff" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">
+        <div v-if="diff" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">
                     Diff: Revision {{ rev1 }} vs Revision {{ rev2 }}
                 </h2>
             </div>
@@ -94,7 +94,7 @@ function compare() {
                     :class="{
                         'bg-green-50 border-green-400 text-green-800': line.type === 'addition',
                         'bg-red-50 border-red-400 text-red-800': line.type === 'deletion',
-                        'border-transparent text-gray-700': line.type === 'context',
+                        'border-transparent text-gray-700 dark:text-gray-300': line.type === 'context',
                     }"
                 >
                     <span class="select-none text-gray-400 mr-3 inline-block w-6 text-right">{{ idx + 1 }}</span>{{ line.text }}
@@ -102,7 +102,7 @@ function compare() {
             </div>
         </div>
 
-        <div v-else-if="!error" class="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400">
+        <div v-else-if="!error" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-400">
             Select two revisions and click Compare to see the differences.
         </div>
     </div>

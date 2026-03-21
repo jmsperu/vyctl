@@ -69,8 +69,8 @@ const redistributeTypes = ['connected', 'static', 'bgp', 'kernel', 'rip'];
 <template>
     <div>
         <div class="mb-6">
-            <h1 class="text-2xl font-bold text-gray-900">OSPF</h1>
-            <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">OSPF</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
         </div>
 
         <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-6 mb-6">
@@ -80,8 +80,8 @@ const redistributeTypes = ['connected', 'static', 'bgp', 'kernel', 'rip'];
 
         <form @submit.prevent="submit" class="space-y-6">
             <!-- General -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
-                <h2 class="font-semibold text-gray-900 mb-4">General Settings</h2>
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100 mb-4">General Settings</h2>
                 <div class="max-w-sm">
                     <label class="block text-xs font-medium text-gray-500 mb-1">Router ID</label>
                     <input
@@ -95,9 +95,9 @@ const redistributeTypes = ['connected', 'static', 'bgp', 'kernel', 'rip'];
             </div>
 
             <!-- Areas -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-semibold text-gray-900">Areas</h2>
+                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">Areas</h2>
                     <button type="button" @click="addArea" class="text-xs text-primary-600 hover:text-primary-800 font-medium">+ Add Area</button>
                 </div>
                 <div v-for="(area, ai) in form.areas" :key="ai" class="mb-4 p-4 rounded-lg border border-gray-100 bg-gray-50">
@@ -130,9 +130,9 @@ const redistributeTypes = ['connected', 'static', 'bgp', 'kernel', 'rip'];
             </div>
 
             <!-- Passive Interfaces -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-semibold text-gray-900">Passive Interfaces</h2>
+                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">Passive Interfaces</h2>
                     <button type="button" @click="addPassiveInterface" class="text-xs text-primary-600 hover:text-primary-800 font-medium">+ Add</button>
                 </div>
                 <div class="space-y-2">
@@ -150,9 +150,9 @@ const redistributeTypes = ['connected', 'static', 'bgp', 'kernel', 'rip'];
             </div>
 
             <!-- Redistribution -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-semibold text-gray-900">Redistribution</h2>
+                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">Redistribution</h2>
                     <button type="button" @click="addRedistribute" class="text-xs text-primary-600 hover:text-primary-800 font-medium">+ Add</button>
                 </div>
                 <div class="space-y-3">
@@ -203,9 +203,9 @@ const redistributeTypes = ['connected', 'static', 'bgp', 'kernel', 'rip'];
         </form>
 
         <!-- Neighbor Status -->
-        <div v-if="neighborStatus.length" class="mt-6 bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div v-if="neighborStatus.length" class="mt-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">OSPF Neighbors</h2>
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">OSPF Neighbors</h2>
             </div>
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 border-b border-gray-200">

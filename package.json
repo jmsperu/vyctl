@@ -17,7 +17,17 @@
     "dependencies": {
         "@inertiajs/vue3": "^2.3.18",
         "@vitejs/plugin-vue": "^6.0.5",
+        "@xterm/addon-fit": "^0.11.0",
+        "@xterm/addon-web-links": "^0.12.0",
+        "@xterm/xterm": "^6.0.0",
+        "chart.js": "^4.5.1",
+        "jsonwebtoken": "^9.0.3",
+        "leaflet": "^1.9.4",
+        "ssh2": "^1.17.0",
+        "vis-data": "^7.1.9",
+        "vis-network": "^9.1.9",
         "vue": "^3.5.30",
+        "ws": "^8.19.0",
         "ziggy-js": "^2.6.2"
     }
 }

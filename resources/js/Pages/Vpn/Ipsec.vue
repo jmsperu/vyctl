@@ -14,6 +14,24 @@ const props = defineProps({
 
 const activeTab = ref('overview');
 
+const liveStatus = ref(null);
+const statusLoading = ref(false);
+
+async function refreshStatus() {
+    statusLoading.value = true;
+    try {
+        const res = await fetch(route('vpn.ipsec.status'), {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        const data = await res.json();
+        liveStatus.value = data.status;
+    } catch (e) {
+        liveStatus.value = null;
+    } finally {
+        statusLoading.value = false;
+    }
+}
+
 const espGroups = computed(() => {
     if (!props.ipsecConfig?.['esp-group']) return [];
     return Object.entries(props.ipsecConfig['esp-group']).map(([name, config]) => {
@@ -71,8 +89,8 @@ const peers = computed(() => {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">IPSec VPN</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">IPSec VPN</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
         </div>
 
@@ -82,7 +100,7 @@ const peers = computed(() => {
         </div>
 
         <!-- Tabs -->
-        <div class="border-b border-gray-200 mb-4">
+        <div class="border-b border-gray-200 dark:border-gray-700 mb-4">
             <nav class="flex gap-4">
                 <button
                     v-for="tab in ['overview', 'esp', 'ike', 'peers']"
@@ -98,24 +116,24 @@ const peers = computed(() => {
 
         <!-- Overview -->
         <div v-if="activeTab === 'overview'" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">ESP Groups</div>
-                <div class="mt-1 text-2xl font-bold text-gray-900">{{ espGroups.length }}</div>
+                <div class="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{{ espGroups.length }}</div>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">IKE Groups</div>
-                <div class="mt-1 text-2xl font-bold text-gray-900">{{ ikeGroups.length }}</div>
+                <div class="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{{ ikeGroups.length }}</div>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">Site-to-Site Peers</div>
-                <div class="mt-1 text-2xl font-bold text-gray-900">{{ peers.length }}</div>
+                <div class="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">{{ peers.length }}</div>
             </div>
         </div>
 
         <!-- ESP Groups -->
-        <div v-if="activeTab === 'esp'" class="bg-white rounded-xl border border-gray-200">
+        <div v-if="activeTab === 'esp'" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 dark:border-gray-700">
                     <tr>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Name</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Lifetime</th>
@@ -123,9 +141,9 @@ const peers = computed(() => {
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Proposals</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <tr v-for="esp in espGroups" :key="esp.name" class="hover:bg-gray-50">
-                        <td class="px-5 py-3 font-medium text-gray-900">{{ esp.name }}</td>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <tr v-for="esp in espGroups" :key="esp.name" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <td class="px-5 py-3 font-medium text-gray-900 dark:text-gray-100">{{ esp.name }}</td>
                         <td class="px-5 py-3 text-gray-600">{{ esp.lifetime || '—' }}</td>
                         <td class="px-5 py-3 text-gray-600">{{ esp.pfs || '—' }}</td>
                         <td class="px-5 py-3 text-gray-600 text-xs">
@@ -142,9 +160,9 @@ const peers = computed(() => {
         </div>
 
         <!-- IKE Groups -->
-        <div v-if="activeTab === 'ike'" class="bg-white rounded-xl border border-gray-200">
+        <div v-if="activeTab === 'ike'" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 dark:border-gray-700">
                     <tr>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Name</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Lifetime</th>
@@ -152,9 +170,9 @@ const peers = computed(() => {
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Proposals</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <tr v-for="ike in ikeGroups" :key="ike.name" class="hover:bg-gray-50">
-                        <td class="px-5 py-3 font-medium text-gray-900">{{ ike.name }}</td>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <tr v-for="ike in ikeGroups" :key="ike.name" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <td class="px-5 py-3 font-medium text-gray-900 dark:text-gray-100">{{ ike.name }}</td>
                         <td class="px-5 py-3 text-gray-600">{{ ike.lifetime || '—' }}</td>
                         <td class="px-5 py-3 text-gray-600">{{ ike.key_exchange || '—' }}</td>
                         <td class="px-5 py-3 text-gray-600 text-xs">
@@ -171,9 +189,9 @@ const peers = computed(() => {
         </div>
 
         <!-- Site-to-Site Peers -->
-        <div v-if="activeTab === 'peers'" class="bg-white rounded-xl border border-gray-200">
+        <div v-if="activeTab === 'peers'" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 dark:border-gray-700">
                     <tr>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Peer</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Remote Address</th>
@@ -183,9 +201,9 @@ const peers = computed(() => {
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Tunnels</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <tr v-for="peer in peers" :key="peer.name" class="hover:bg-gray-50">
-                        <td class="px-5 py-3 font-medium text-gray-900">{{ peer.name }}</td>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <tr v-for="peer in peers" :key="peer.name" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <td class="px-5 py-3 font-medium text-gray-900 dark:text-gray-100">{{ peer.name }}</td>
                         <td class="px-5 py-3 text-gray-600 font-mono text-xs">{{ peer.remote_address || '—' }}</td>
                         <td class="px-5 py-3 text-gray-600 font-mono text-xs">{{ peer.local_address || '—' }}</td>
                         <td class="px-5 py-3 text-gray-600">{{ peer.ike_group || '—' }}</td>
@@ -204,19 +222,27 @@ const peers = computed(() => {
         </div>
 
         <!-- SA Status -->
-        <div v-if="ipsecStatus" class="mt-4 bg-white rounded-xl border border-gray-200">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">IPSec SA Status</h2>
+        <div class="mt-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">IPSec SA Status</h2>
+                <button
+                    @click="refreshStatus"
+                    :disabled="statusLoading"
+                    class="px-3 py-1.5 text-xs font-medium rounded-lg bg-primary-500 text-white hover:bg-primary-600 disabled:opacity-50"
+                >
+                    {{ statusLoading ? 'Refreshing...' : 'Refresh Status' }}
+                </button>
             </div>
             <div class="p-5">
-                <pre class="text-xs text-gray-700 font-mono whitespace-pre-wrap overflow-x-auto">{{ ipsecStatus }}</pre>
+                <pre v-if="liveStatus || ipsecStatus" class="text-xs text-gray-700 font-mono whitespace-pre-wrap overflow-x-auto">{{ liveStatus || ipsecStatus }}</pre>
+                <div v-else class="text-sm text-gray-400">No SA status available. IPSec may not be active.</div>
             </div>
         </div>
 
         <!-- Raw Config -->
-        <div v-if="ipsecConfig && Object.keys(ipsecConfig).length" class="mt-4 bg-white rounded-xl border border-gray-200">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">Raw Configuration</h2>
+        <div v-if="ipsecConfig && Object.keys(ipsecConfig).length" class="mt-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">Raw Configuration</h2>
             </div>
             <div class="p-5">
                 <pre class="text-xs text-gray-700 font-mono whitespace-pre-wrap overflow-x-auto">{{ JSON.stringify(ipsecConfig, null, 2) }}</pre>

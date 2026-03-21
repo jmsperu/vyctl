@@ -118,6 +118,16 @@ return [
     |
     */
 
+    'terminal_ws_port' => env('TERMINAL_WS_PORT', 8090),
+
+    'registration_enabled' => env('REGISTRATION_ENABLED', true),
+
+    'trial_duration_days' => env('TRIAL_DURATION_DAYS', 14),
+    'trial_max_nodes' => env('TRIAL_MAX_NODES', 2),
+
+    'root_domain' => env('ROOT_DOMAIN', 'vyctl.com'),
+    'url_scheme' => env('URL_SCHEME', 'https'),
+
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),

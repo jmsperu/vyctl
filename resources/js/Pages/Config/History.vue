@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, Link } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
 
 defineOptions({ layout: AppLayout });
@@ -9,6 +9,8 @@ const props = defineProps({
     node: Object,
     commits: Array,
     error: String,
+    previewRevision: Number,
+    previewConfig: String,
 });
 
 const compareRev1 = ref(null);
@@ -25,7 +27,6 @@ function compareRevisions() {
 
 function rollback(revision) {
     if (confirm(`Rollback to revision ${revision}? This will load that configuration.`)) {
-        // VyOS rollback is done via configure + load + commit
         router.post(route('config.compare'), {
             rev1: 0,
             rev2: revision,
@@ -49,8 +50,8 @@ function toggleCompare(revision) {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Commit History</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Commit History</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <div class="flex gap-2">
                 <button
@@ -79,9 +80,22 @@ function toggleCompare(revision) {
             <button @click="compareRev1 = null; compareRev2 = null" class="ml-2 text-blue-600 hover:underline text-xs">Clear</button>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <!-- Preview Panel -->
+        <div v-if="previewRevision !== null && previewRevision !== undefined" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 mb-6">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">Diff: Current vs Revision {{ previewRevision }}</h2>
+                <Link :href="route('config.history')" class="text-xs text-gray-500 hover:text-gray-700">Close</Link>
+            </div>
+            <div class="p-0 max-h-[50vh] overflow-auto">
+                <pre v-if="previewConfig" class="p-5 font-mono text-xs leading-relaxed whitespace-pre-wrap"><template v-for="(line, i) in previewConfig.split('\n')" :key="i"><span :class="line.startsWith('+') ? 'text-green-700 bg-green-50' : line.startsWith('-') ? 'text-red-700 bg-red-50' : 'text-gray-600'">{{ line }}
+</span></template></pre>
+                <p v-else class="p-5 text-sm text-gray-400">No differences from current configuration (revision 0 = current).</p>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
                     <tr>
                         <th class="w-12 text-center px-3 py-3 font-medium text-gray-500">Cmp</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Rev</th>
@@ -92,8 +106,8 @@ function toggleCompare(revision) {
                         <th class="text-right px-5 py-3 font-medium text-gray-500">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <tr v-for="commit in commits" :key="commit.revision" class="hover:bg-gray-50">
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <tr v-for="commit in commits" :key="commit.revision" class="hover:bg-gray-50 dark:hover:bg-gray-700">
                         <td class="text-center px-3 py-3">
                             <input
                                 type="checkbox"
@@ -102,12 +116,18 @@ function toggleCompare(revision) {
                                 class="rounded border-gray-300 text-primary-600"
                             />
                         </td>
-                        <td class="px-5 py-3 font-mono font-medium text-gray-900">{{ commit.revision }}</td>
-                        <td class="px-5 py-3 text-gray-600">{{ commit.date }}</td>
-                        <td class="px-5 py-3 text-gray-600">{{ commit.user }}</td>
-                        <td class="px-5 py-3 text-gray-600">{{ commit.via }}</td>
-                        <td class="px-5 py-3 text-gray-600">{{ commit.comment || '—' }}</td>
-                        <td class="px-5 py-3 text-right">
+                        <td class="px-5 py-3 font-mono font-medium text-gray-900 dark:text-gray-100">{{ commit.revision }}</td>
+                        <td class="px-5 py-3 text-gray-600 dark:text-gray-400">{{ commit.date }}</td>
+                        <td class="px-5 py-3 text-gray-600 dark:text-gray-400">{{ commit.user }}</td>
+                        <td class="px-5 py-3 text-gray-600 dark:text-gray-400">{{ commit.via }}</td>
+                        <td class="px-5 py-3 text-gray-600 dark:text-gray-400">{{ commit.comment || '—' }}</td>
+                        <td class="px-5 py-3 text-right space-x-2">
+                            <Link
+                                :href="route('config.history.show', commit.revision)"
+                                class="text-xs text-primary-600 hover:text-primary-800 font-medium"
+                            >
+                                View
+                            </Link>
                             <button
                                 v-if="commit.revision > 0"
                                 @click="rollback(commit.revision)"

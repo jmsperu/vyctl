@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: vyosui
+      POSTGRES_USER: vyosui
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me-in-data-env}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vyosui"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  vyos-ui:
+    build: .
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - vyos-ui-data:/data
+    environment:
+      - SSL_DOMAIN=${SSL_DOMAIN:-}
+      - SSL_EMAIL=${SSL_EMAIL:-}
+      - APP_NAME=VyOS-UI
+      - APP_ENV=production
+      - APP_KEY=${APP_KEY:-}
+      - APP_DEBUG=false
+      - APP_URL=${APP_URL:-https://localhost}
+      - TERMINAL_WS_PORT=8090
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=vyosui
+      - DB_USERNAME=vyosui
+      - DB_PASSWORD=${DB_PASSWORD:-change-me-in-data-env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  vyos-ui-data:
+  pgdata:

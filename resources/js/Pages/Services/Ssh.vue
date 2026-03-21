@@ -51,8 +51,8 @@ function save() {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">SSH Service</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">SSH Service</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <div class="flex gap-2">
                 <button
@@ -79,15 +79,15 @@ function save() {
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <!-- Port -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 class="font-semibold text-gray-900 text-sm mb-3">Port</h3>
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                <h3 class="font-semibold text-gray-900 dark:text-gray-100 text-sm mb-3">Port</h3>
                 <input v-if="editing" v-model="port" type="number" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" />
                 <span v-else class="text-sm text-gray-700 font-mono">{{ port }}</span>
             </div>
 
             <!-- Password Auth -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 class="font-semibold text-gray-900 text-sm mb-3">Password Authentication</h3>
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                <h3 class="font-semibold text-gray-900 dark:text-gray-100 text-sm mb-3">Password Authentication</h3>
                 <div v-if="editing" class="flex items-center gap-3">
                     <button
                         @click="disablePasswordAuth = !disablePasswordAuth"
@@ -107,9 +107,9 @@ function save() {
             </div>
 
             <!-- Listen Addresses -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="font-semibold text-gray-900 text-sm">Listen Addresses</h3>
+                    <h3 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">Listen Addresses</h3>
                     <button v-if="editing" @click="addListItem(listenAddresses)" class="text-xs text-primary-600 hover:text-primary-800">+ Add</button>
                 </div>
                 <div v-for="(addr, idx) in listenAddresses" :key="idx" class="flex items-center gap-2 mb-2">
@@ -121,9 +121,9 @@ function save() {
             </div>
 
             <!-- Ciphers -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="font-semibold text-gray-900 text-sm">Ciphers</h3>
+                    <h3 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">Ciphers</h3>
                     <button v-if="editing" @click="addListItem(ciphers)" class="text-xs text-primary-600 hover:text-primary-800">+ Add</button>
                 </div>
                 <div v-for="(c, idx) in ciphers" :key="idx" class="flex items-center gap-2 mb-2">
@@ -135,9 +135,9 @@ function save() {
             </div>
 
             <!-- Key Exchange -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="font-semibold text-gray-900 text-sm">Key Exchange Algorithms</h3>
+                    <h3 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">Key Exchange Algorithms</h3>
                     <button v-if="editing" @click="addListItem(keyExchange)" class="text-xs text-primary-600 hover:text-primary-800">+ Add</button>
                 </div>
                 <div v-for="(kex, idx) in keyExchange" :key="idx" class="flex items-center gap-2 mb-2">
@@ -149,9 +149,9 @@ function save() {
             </div>
 
             <!-- MACs -->
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="font-semibold text-gray-900 text-sm">MACs</h3>
+                    <h3 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">MACs</h3>
                     <button v-if="editing" @click="addListItem(mac)" class="text-xs text-primary-600 hover:text-primary-800">+ Add</button>
                 </div>
                 <div v-for="(m, idx) in mac" :key="idx" class="flex items-center gap-2 mb-2">
@@ -164,9 +164,9 @@ function save() {
         </div>
 
         <!-- Raw Config -->
-        <div v-if="!editing && sshConfig && Object.keys(sshConfig).length" class="mt-4 bg-white rounded-xl border border-gray-200">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">Raw Configuration</h2>
+        <div v-if="!editing && sshConfig && Object.keys(sshConfig).length" class="mt-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">Raw Configuration</h2>
             </div>
             <div class="p-5">
                 <pre class="text-xs text-gray-700 font-mono whitespace-pre-wrap overflow-x-auto">{{ JSON.stringify(sshConfig, null, 2) }}</pre>

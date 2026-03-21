@@ -26,16 +26,70 @@ class ConfigManagerController extends Controller
         $error = null;
 
         try {
-            $result = $client->show(['system', 'commit']);
+            // VyOS API: 'show system commit' is an operational command
+            // Some VyOS versions expose it via /show, others don't
+            // Try the generate endpoint which runs CLI commands
+            $result = $client->generate(['system', 'commit']);
             $commits = $this->parseCommitHistory($result['data'] ?? '');
         } catch (\Exception $e) {
-            $error = $e->getMessage();
+            // Fallback: try /show endpoint
+            try {
+                $result = $client->show(['system', 'commit']);
+                $commits = $this->parseCommitHistory($result['data'] ?? '');
+            } catch (\Exception $e2) {
+                $error = 'Config history not available: ' . $e2->getMessage();
+            }
         }
 
         return Inertia::render('Config/History', [
             'node' => $node->only('id', 'name', 'host'),
             'commits' => $commits,
             'error' => $error,
+        ]);
+    }
+
+    public function showRevision(int $revision)
+    {
+        $node = $this->getActiveNode();
+
+        if (!$node) {
+            return redirect()->route('nodes.create')
+                ->with('error', 'Please add a VyOS node first.');
+        }
+
+        $client = $this->makeClient($node);
+        $config = '';
+        $error = null;
+
+        try {
+            // Show current config as the "revision" view
+            $result = $client->showConfigSafe();
+            $config = is_array($result['data'] ?? null)
+                ? json_encode($result['data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
+                : ($result['data'] ?? '');
+        } catch (\Exception $e) {
+            $error = $e->getMessage();
+        }
+
+        $commits = [];
+        try {
+            $result = $client->generate(['system', 'commit']);
+            $commits = $this->parseCommitHistory($result['data'] ?? '');
+        } catch (\Exception $e) {
+            try {
+                $result = $client->show(['system', 'commit']);
+                $commits = $this->parseCommitHistory($result['data'] ?? '');
+            } catch (\Exception $e2) {
+                // Ignore
+            }
+        }
+
+        return Inertia::render('Config/History', [
+            'node' => $node->only('id', 'name', 'host'),
+            'commits' => $commits,
+            'error' => $error,
+            'previewRevision' => $revision,
+            'previewConfig' => $config,
         ]);
     }
 
@@ -58,18 +112,23 @@ class ConfigManagerController extends Controller
         $error = null;
 
         try {
-            $result = $client->show(['system', 'commit', 'diff', (string) $request->input('rev1'), (string) $request->input('rev2')]);
+            $result = $client->generate(['system', 'commit', 'diff', (string) $request->input('rev1'), (string) $request->input('rev2')]);
             $diff = $result['data'] ?? '';
         } catch (\Exception $e) {
-            $error = $e->getMessage();
+            $error = 'Commit diff not available: ' . $e->getMessage();
         }
 
         $commits = [];
         try {
-            $result = $client->show(['system', 'commit']);
+            $result = $client->generate(['system', 'commit']);
             $commits = $this->parseCommitHistory($result['data'] ?? '');
         } catch (\Exception $e) {
-            // Ignore
+            try {
+                $result = $client->show(['system', 'commit']);
+                $commits = $this->parseCommitHistory($result['data'] ?? '');
+            } catch (\Exception $e2) {
+                // Ignore
+            }
         }
 
         return Inertia::render('Config/Compare', [
@@ -96,10 +155,11 @@ class ConfigManagerController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig();
-            $config = is_array($result['data'] ?? null)
-                ? json_encode($result['data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
-                : ($result['data'] ?? '');
+            $result = $client->showConfigSafe();
+            $data = $result['data'] ?? null;
+            $config = is_array($data)
+                ? json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
+                : ($data ?? '');
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
@@ -153,10 +213,11 @@ class ConfigManagerController extends Controller
         $client = $this->makeClient($node);
 
         try {
-            $result = $client->showConfig();
-            $configText = is_array($result['data'] ?? null)
-                ? json_encode($result['data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
-                : ($result['data'] ?? '');
+            $result = $client->showConfigSafe();
+            $data = $result['data'] ?? null;
+            $configText = is_array($data)
+                ? json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
+                : ($data ?? '');
 
             ConfigSnapshot::create([
                 'node_id' => $node->id,

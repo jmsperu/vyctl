@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <!-- Accent bar -->
+  <rect x="0" y="0" width="1200" height="4" fill="#3b82f6"/>
+  <!-- Logo mark -->
+  <rect x="80" y="200" width="64" height="64" rx="14" fill="#2563eb"/>
+  <text x="112" y="245" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="36" fill="white">V</text>
+  <!-- Title -->
+  <text x="164" y="244" font-family="system-ui,sans-serif" font-weight="700" font-size="48" fill="white">VyCTL</text>
+  <!-- Subtitle -->
+  <text x="80" y="310" font-family="system-ui,sans-serif" font-weight="400" font-size="28" fill="#94a3b8">Modern Web UI for VyOS Router Management</text>
+  <!-- Features row -->
+  <text x="80" y="380" font-family="system-ui,sans-serif" font-weight="500" font-size="20" fill="#64748b">Dashboard  |  Firewall  |  BGP/OSPF  |  VPN  |  NOC  |  Alerting  |  Web Terminal</text>
+  <!-- URL -->
+  <text x="80" y="540" font-family="system-ui,sans-serif" font-weight="600" font-size="24" fill="#3b82f6">vyctl.com</text>
+  <!-- Decorative network nodes -->
+  <g transform="translate(950,300)" fill="none" stroke="#334155" stroke-width="2">
+    <circle cx="0" cy="-80" r="20" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+    <circle cx="-70" cy="40" r="20" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+    <circle cx="70" cy="40" r="20" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+    <circle cx="0" cy="80" r="14" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <circle cx="100" cy="-40" r="14" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <line x1="0" y1="-60" x2="-55" y2="24" stroke="#3b82f6" stroke-width="1.5" opacity="0.5"/>
+    <line x1="0" y1="-60" x2="55" y2="24" stroke="#3b82f6" stroke-width="1.5" opacity="0.5"/>
+    <line x1="-50" y1="40" x2="50" y2="40" stroke="#3b82f6" stroke-width="1.5" opacity="0.5"/>
+    <line x1="0" y1="-60" x2="88" y2="-32" stroke="#475569" stroke-width="1" opacity="0.4"/>
+    <line x1="-55" y1="55" x2="-10" y2="72" stroke="#475569" stroke-width="1" opacity="0.4"/>
+    <!-- Status dots -->
+    <circle cx="14" cy="-94" r="5" fill="#22c55e"/>
+    <circle cx="-56" cy="26" r="5" fill="#22c55e"/>
+    <circle cx="84" cy="26" r="5" fill="#eab308"/>
+  </g>
+</svg>

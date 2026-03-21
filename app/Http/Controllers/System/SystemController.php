@@ -4,6 +4,7 @@ namespace App\Http\Controllers\System;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Concerns\InteractsWithVyos;
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -25,8 +26,8 @@ class SystemController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['system']);
-            $data = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['system']);
+            $data = $this->unwrapConfig($result['data'] ?? [], ['system']);
 
             $config = [
                 'hostname' => $data['host-name'] ?? '',
@@ -36,6 +37,7 @@ class SystemController extends Controller
                 'ntp_servers' => [],
                 'syslog' => [],
                 'conntrack' => $data['conntrack'] ?? [],
+                'console_devices' => [],
             ];
 
             // Ensure name_servers is always an array
@@ -51,6 +53,19 @@ class SystemController extends Controller
                         $config['ntp_servers'][] = [
                             'name' => $server,
                             'options' => $opts ?? [],
+                        ];
+                    }
+                }
+            }
+
+            // Parse console devices
+            if (isset($data['console']) && isset($data['console']['device'])) {
+                $consoleData = $data['console']['device'];
+                if (is_array($consoleData)) {
+                    foreach ($consoleData as $device => $opts) {
+                        $config['console_devices'][] = [
+                            'name' => $device,
+                            'speed' => $opts['speed'] ?? '9600',
                         ];
                     }
                 }
@@ -72,9 +87,18 @@ class SystemController extends Controller
             $error = $e->getMessage();
         }
 
+        $retention = [
+            'metrics_retention_days' => (int) (SystemSetting::get('metrics_retention_days', '30')),
+            'alert_history_retention_days' => (int) (SystemSetting::get('alert_history_retention_days', '90')),
+            'audit_log_retention_days' => (int) (SystemSetting::get('audit_log_retention_days', '365')),
+            'notification_retention_days' => (int) (SystemSetting::get('notification_retention_days', '30')),
+            'backup_retention_count' => (int) (SystemSetting::get('backup_retention_count', '10')),
+        ];
+
         return Inertia::render('System/Index', [
             'node' => $node->only('id', 'name', 'host'),
             'config' => $config,
+            'retention' => $retention,
             'error' => $error,
         ]);
     }
@@ -88,7 +112,7 @@ class SystemController extends Controller
         }
 
         $validated = $request->validate([
-            'section' => 'required|string|in:general,name_servers,ntp,syslog',
+            'section' => 'required|string|in:general,name_servers,ntp,syslog,console',
             'hostname' => 'nullable|string|max:255',
             'domain' => 'nullable|string|max:255',
             'timezone' => 'nullable|string|max:255',
@@ -98,6 +122,9 @@ class SystemController extends Controller
             'ntp_servers.*' => 'string|max:255',
             'syslog_hosts' => 'nullable|array',
             'syslog_hosts.*' => 'string|max:255',
+            'console_devices' => 'nullable|array',
+            'console_devices.*.name' => 'required|string|max:255',
+            'console_devices.*.speed' => 'required|string|in:9600,19200,38400,57600,115200',
         ]);
 
         $operations = [];
@@ -164,6 +191,20 @@ class SystemController extends Controller
                 }
             }
 
+            if ($section === 'console') {
+                // Delete existing console config
+                try {
+                    $client->delete(['system', 'console']);
+                    $this->audit($node, 'delete', ['system', 'console']);
+                } catch (\Exception $e) {
+                    // Ignore if none exist
+                }
+
+                foreach (($validated['console_devices'] ?? []) as $device) {
+                    $operations[] = ['action' => 'set', 'path' => ['system', 'console', 'device', $device['name'], 'speed'], 'value' => $device['speed']];
+                }
+            }
+
             if (!empty($operations)) {
                 $this->applyConfig($operations);
             }
@@ -172,5 +213,32 @@ class SystemController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', "Failed to update: {$e->getMessage()}");
         }
+    }
+
+    public function updateRetention(Request $request)
+    {
+        $validated = $request->validate([
+            'metrics_retention_days' => 'nullable|integer|min:1',
+            'alert_history_retention_days' => 'nullable|integer|min:1',
+            'audit_log_retention_days' => 'nullable|integer|min:1',
+            'notification_retention_days' => 'nullable|integer|min:1',
+            'backup_retention_count' => 'nullable|integer|min:1',
+        ]);
+
+        $keys = [
+            'metrics_retention_days',
+            'alert_history_retention_days',
+            'audit_log_retention_days',
+            'notification_retention_days',
+            'backup_retention_count',
+        ];
+
+        foreach ($keys as $key) {
+            if (isset($validated[$key])) {
+                SystemSetting::set($key, (string) $validated[$key]);
+            }
+        }
+
+        return back()->with('success', 'Data retention settings updated successfully.');
     }
 }

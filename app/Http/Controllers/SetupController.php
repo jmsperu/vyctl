@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Node;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+
+class SetupController extends Controller
+{
+    public function index()
+    {
+        return Inertia::render('Setup/Index', [
+            'dashboardUrl' => rtrim(config('app.url'), '/'),
+        ]);
+    }
+
+    public function generateScript(Request $request)
+    {
+        $validated = $request->validate([
+            'api_port' => 'integer|min:1|max:65535',
+            'api_key' => 'nullable|string|max:128',
+            'listen_address' => 'nullable|string|max:255',
+            'node_name' => 'nullable|string|max:255',
+            'callback_url' => 'nullable|url|max:500',
+        ]);
+
+        $apiPort = $validated['api_port'] ?? 443;
+        $apiKey = !empty($validated['api_key']) ? $validated['api_key'] : Str::random(48);
+        $listenAddress = $validated['listen_address'] ?? '0.0.0.0';
+        $dashboardUrl = $validated['callback_url'] ?? rtrim(config('app.url'), '/');
+
+        // Generate a registration token
+        $regToken = Str::random(64);
+        Cache::put("setup_token:{$regToken}", [
+            'name' => $validated['node_name'] ?? null,
+            'created_at' => now()->toISOString(),
+        ], now()->addMinutes(10));
+
+        $script = $this->buildScript($apiKey, $apiPort, $listenAddress, $dashboardUrl, $regToken);
+
+        $oneLiner = "curl -sk '{$dashboardUrl}/setup/script?token={$regToken}' | sudo /bin/vbash";
+
+        return response()->json([
+            'script' => $script,
+            'api_key' => $apiKey,
+            'one_liner' => $oneLiner,
+            'token' => $regToken,
+            'expires_in' => 600,
+        ]);
+    }
+
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'host' => 'required|string|max:255',
+            'port' => 'required|integer|min:1|max:65535',
+            'api_key' => 'required|string|max:128',
+            'name' => 'nullable|string|max:255',
+            'secret' => 'required|string|max:128',
+        ]);
+
+        $tokenKey = "setup_token:{$validated['secret']}";
+        $tokenData = Cache::get($tokenKey);
+
+        if (!$tokenData) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired registration token.',
+            ], 403);
+        }
+
+        // Consume the one-time token
+        Cache::forget($tokenKey);
+
+        $nodeName = $validated['name'] ?? $tokenData['name'] ?? $validated['host'];
+
+        // Check if node with this host already exists
+        $existingNode = Node::where('host', $validated['host'])->where('port', $validated['port'])->first();
+
+        if ($existingNode) {
+            $existingNode->update([
+                'api_key' => $validated['api_key'],
+                'name' => $nodeName,
+                'last_seen_at' => now(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Node updated successfully.',
+                'node_id' => $existingNode->id,
+            ]);
+        }
+
+        $isDefault = !Node::exists();
+
+        $node = Node::create([
+            'name' => $nodeName,
+            'host' => $validated['host'],
+            'port' => $validated['port'],
+            'api_key' => $validated['api_key'],
+            'verify_ssl' => false,
+            'is_default' => $isDefault,
+            'last_seen_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Node registered successfully.',
+            'node_id' => $node->id,
+        ]);
+    }
+
+    public function generateToken()
+    {
+        $token = Str::random(64);
+        Cache::put("setup_token:{$token}", [
+            'created_at' => now()->toISOString(),
+        ], now()->addMinutes(10));
+
+        return response()->json([
+            'token' => $token,
+            'expires_at' => now()->addMinutes(10)->toISOString(),
+            'expires_in' => 600,
+        ]);
+    }
+
+    public function scriptDownload(Request $request)
+    {
+        $token = $request->query('token');
+
+        if (!$token || !Cache::has("setup_token:{$token}")) {
+            return response('# Error: Invalid or expired token', 403)
+                ->header('Content-Type', 'text/plain');
+        }
+
+        $tokenData = Cache::get("setup_token:{$token}");
+        $dashboardUrl = rtrim(config('app.url'), '/');
+        $apiKey = Str::random(48);
+
+        $script = $this->buildScript($apiKey, 443, '0.0.0.0', $dashboardUrl, $token);
+
+        return response($script, 200)
+            ->header('Content-Type', 'text/plain');
+    }
+
+    private function buildScript(string $apiKey, int $apiPort, string $listenAddress, string $dashboardUrl, string $regToken): string
+    {
+        return <<<SCRIPT
+#!/bin/vbash
+source /opt/vyatta/etc/functions/script-template
+
+# VyOS UI Setup Script
+# Generated by VyOS UI Dashboard
+
+API_KEY="{$apiKey}"
+API_PORT={$apiPort}
+LISTEN_ADDR="{$listenAddress}"
+DASHBOARD_URL="{$dashboardUrl}"
+REG_TOKEN="{$regToken}"
+
+echo "Configuring VyOS HTTPS API..."
+
+set service https api keys id vyos-ui key "\$API_KEY"
+set service https api
+set service https listen-address "\$LISTEN_ADDR"
+set service https port "\$API_PORT"
+set service https api cors allow-origin '{$dashboardUrl}'
+commit
+save
+
+echo "API configured successfully!"
+
+# Auto-register with dashboard
+if [ -n "\$DASHBOARD_URL" ] && [ -n "\$REG_TOKEN" ]; then
+    HOSTNAME=\$(hostname)
+    MY_IP=\$(ip -4 addr show | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | grep -v '127.0.0.1' | head -1)
+
+    echo "Registering with dashboard at \$DASHBOARD_URL..."
+    curl -sk -X POST "\$DASHBOARD_URL/setup/register" \\
+        -H "Content-Type: application/json" \\
+        -d "{\"host\":\"\$MY_IP\",\"port\":\$API_PORT,\"api_key\":\"\$API_KEY\",\"name\":\"\$HOSTNAME\",\"secret\":\"\$REG_TOKEN\"}"
+
+    echo ""
+    echo "Registration complete!"
+fi
+
+echo "Done! Your VyOS router is now manageable from the dashboard."
+SCRIPT;
+    }
+}

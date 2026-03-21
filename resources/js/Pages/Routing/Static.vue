@@ -42,8 +42,8 @@ function deleteRoute(prefix) {
 <template>
     <div>
         <div class="mb-6">
-            <h1 class="text-2xl font-bold text-gray-900">Static Routes</h1>
-            <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Static Routes</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
         </div>
 
         <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-6 mb-6">
@@ -52,8 +52,8 @@ function deleteRoute(prefix) {
         </div>
 
         <!-- Add Route Form -->
-        <div class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
-            <h2 class="font-semibold text-gray-900 mb-4">Add Static Route</h2>
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6">
+            <h2 class="font-semibold text-gray-900 dark:text-gray-100 mb-4">Add Static Route</h2>
             <form @submit.prevent="addRoute" class="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Destination Prefix</label>
@@ -126,7 +126,7 @@ function deleteRoute(prefix) {
         </div>
 
         <!-- Routes Table -->
-        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>

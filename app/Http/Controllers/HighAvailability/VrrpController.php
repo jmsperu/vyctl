@@ -26,7 +26,8 @@ class VrrpController extends Controller
         $error = null;
 
         try {
-            $vrrpConfig = $client->showConfig(['high-availability', 'vrrp']);
+            $result = $client->showConfigSafe(['high-availability', 'vrrp']);
+            $vrrpConfig = $this->unwrapConfig($result['data'] ?? [], ['high-availability', 'vrrp']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
@@ -39,7 +40,7 @@ class VrrpController extends Controller
 
         return Inertia::render('HighAvailability/Vrrp', [
             'node' => $node->only('id', 'name', 'host'),
-            'vrrpConfig' => $vrrpConfig['data'] ?? [],
+            'vrrpConfig' => $vrrpConfig,
             'vrrpStatus' => $vrrpStatus['data'] ?? '',
             'error' => $error,
         ]);

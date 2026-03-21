@@ -26,10 +26,24 @@ class VyosClient
     public function showConfig(?array $path = null): array
     {
         $data = ['op' => 'showConfig'];
-        if ($path) {
-            $data['path'] = $path;
-        }
+        // VyOS 2026 always requires the path field
+        $data['path'] = ($path !== null && $path !== ['']) ? $path : [];
         return $this->post('/retrieve', $data);
+    }
+
+    /**
+     * Like showConfig but returns empty data instead of throwing on empty paths.
+     */
+    public function showConfigSafe(?array $path = null): array
+    {
+        try {
+            return $this->showConfig($path);
+        } catch (VyosConfigException $e) {
+            if (str_contains($e->getMessage(), 'empty') || str_contains($e->getMessage(), 'not valid')) {
+                return ['success' => true, 'data' => null, 'error' => null];
+            }
+            throw $e;
+        }
     }
 
     public function returnValues(array $path): array
@@ -63,7 +77,7 @@ class VyosClient
         return $this->post('/show', ['op' => 'show', 'path' => $path]);
     }
 
-    // --- Configure ---
+    // --- Configure (auto-commits on this VyOS version) ---
 
     public function set(array $path, ?string $value = null): array
     {
@@ -88,30 +102,23 @@ class VyosClient
         ]);
     }
 
+    /**
+     * On newer VyOS (2026 rolling), /configure auto-commits.
+     * commit() just saves to disk via /config-file.
+     */
     public function commit(?int $confirmMinutes = null): array
     {
-        $data = ['op' => 'commit'];
-        if ($confirmMinutes) {
-            $data['confirm'] = $confirmMinutes;
-        }
-        return $this->post('/configure', $data);
+        return $this->save();
     }
 
     public function confirm(): array
     {
-        return $this->post('/configure', ['op' => 'confirm']);
+        return ['success' => true, 'data' => 'Auto-committed', 'error' => null];
     }
 
     public function discard(): array
     {
-        return $this->post('/configure', ['op' => 'discard']);
-    }
-
-    // --- Batch configure (multiple operations in one request) ---
-
-    public function configureBatch(array $operations): array
-    {
-        return $this->post('/configure', $operations, true);
+        return ['success' => true, 'data' => 'No pending changes (auto-commit)', 'error' => null];
     }
 
     // --- Config file ---
@@ -135,6 +142,11 @@ class VyosClient
     public function generate(array $path): array
     {
         return $this->post('/generate', ['op' => 'generate', 'path' => $path]);
+    }
+
+    public function traceroute(string $host): array
+    {
+        return $this->post('/traceroute', ['op' => 'traceroute', 'host' => $host]);
     }
 
     // --- Reset ---
@@ -197,18 +209,18 @@ class VyosClient
 
             $parts = [
                 ['name' => 'key', 'contents' => $this->apiKey],
-                ['name' => 'data', 'contents' => json_encode($isBatch ? $data : $data)],
+                ['name' => 'data', 'contents' => json_encode($data)],
             ];
 
             $response = $http->post("{$this->baseUrl}{$endpoint}", $parts);
 
-            if (!$response->successful()) {
-                throw new VyosConfigException(
-                    "VyOS API returned HTTP {$response->status()}: {$response->body()}"
-                );
-            }
-
             $result = $response->json();
+
+            // Handle HTTP errors with JSON body
+            if (!$response->successful()) {
+                $errorMsg = $result['error'] ?? $response->body();
+                throw new VyosConfigException(trim($errorMsg));
+            }
 
             if (!$result) {
                 return ['success' => true, 'data' => $response->body()];
@@ -216,7 +228,7 @@ class VyosClient
 
             if (isset($result['success']) && !$result['success']) {
                 throw new VyosConfigException(
-                    $result['error'] ?? 'Unknown VyOS error'
+                    trim($result['error'] ?? 'Unknown VyOS error')
                 );
             }
 

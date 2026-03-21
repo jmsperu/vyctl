@@ -27,8 +27,8 @@ class PolicyController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['policy', 'route-map']);
-            $data = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['policy', 'route-map']);
+            $data = $this->unwrapConfig($result['data'] ?? [], ['policy', 'route-map']);
 
             foreach ($data as $name => $config) {
                 $rules = [];
@@ -57,8 +57,8 @@ class PolicyController extends Controller
         $prefixLists = [];
         $asPathLists = [];
         try {
-            $policyConfig = $client->showConfig(['policy']);
-            $pData = $policyConfig['data'] ?? [];
+            $policyConfig = $client->showConfigSafe(['policy']);
+            $pData = $this->unwrapConfig($policyConfig['data'] ?? [], ['policy']);
             if (isset($pData['prefix-list'])) {
                 $prefixLists = array_keys($pData['prefix-list']);
             }
@@ -175,8 +175,8 @@ class PolicyController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['policy', 'prefix-list']);
-            $data = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['policy', 'prefix-list']);
+            $data = $this->unwrapConfig($result['data'] ?? [], ['policy', 'prefix-list']);
 
             foreach ($data as $name => $config) {
                 $rules = [];
@@ -289,8 +289,8 @@ class PolicyController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['policy', 'as-path-list']);
-            $data = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['policy', 'as-path-list']);
+            $data = $this->unwrapConfig($result['data'] ?? [], ['policy', 'as-path-list']);
 
             foreach ($data as $name => $config) {
                 $rules = [];
@@ -394,8 +394,8 @@ class PolicyController extends Controller
         $communityLists = [];
 
         try {
-            $result = $client->showConfig(['policy', 'community-list']);
-            $data = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['policy', 'community-list']);
+            $data = $this->unwrapConfig($result['data'] ?? [], ['policy', 'community-list']);
 
             foreach ($data as $name => $config) {
                 $rules = [];

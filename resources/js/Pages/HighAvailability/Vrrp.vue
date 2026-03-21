@@ -98,8 +98,8 @@ function deleteGroup(name) {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">VRRP (High Availability)</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">VRRP (High Availability)</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <button
                 @click="openAddForm"
@@ -115,9 +115,9 @@ function deleteGroup(name) {
         </div>
 
         <!-- Groups Table -->
-        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden mb-4">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
                     <tr>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Group</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Interface</th>
@@ -128,13 +128,13 @@ function deleteGroup(name) {
                         <th class="text-right px-5 py-3 font-medium text-gray-500">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <tr v-for="group in groups" :key="group.name" class="hover:bg-gray-50">
-                        <td class="px-5 py-3 font-medium text-gray-900">{{ group.name }}</td>
-                        <td class="px-5 py-3 text-gray-600 font-mono text-xs">{{ group.interface }}</td>
-                        <td class="px-5 py-3 text-gray-600">{{ group.vrid }}</td>
-                        <td class="px-5 py-3 text-gray-600 font-mono text-xs">{{ group.virtual_addresses.join(', ') }}</td>
-                        <td class="px-5 py-3 text-gray-600">{{ group.priority }}</td>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <tr v-for="group in groups" :key="group.name" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <td class="px-5 py-3 font-medium text-gray-900 dark:text-gray-100">{{ group.name }}</td>
+                        <td class="px-5 py-3 text-gray-600 dark:text-gray-400 font-mono text-xs">{{ group.interface }}</td>
+                        <td class="px-5 py-3 text-gray-600 dark:text-gray-400">{{ group.vrid }}</td>
+                        <td class="px-5 py-3 text-gray-600 dark:text-gray-400 font-mono text-xs">{{ group.virtual_addresses.join(', ') }}</td>
+                        <td class="px-5 py-3 text-gray-600 dark:text-gray-400">{{ group.priority }}</td>
                         <td class="px-5 py-3">
                             <span :class="group.preempt ? 'text-green-600' : 'text-gray-400'" class="text-xs font-medium">
                                 {{ group.preempt ? 'Yes' : 'No' }}
@@ -158,24 +158,24 @@ function deleteGroup(name) {
 
         <!-- Add/Edit Form Modal -->
         <div v-if="showForm" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div class="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
                     {{ editingGroup ? 'Edit VRRP Group' : 'Add VRRP Group' }}
                 </h3>
 
                 <div class="space-y-4">
                     <div v-if="!editingGroup">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Group Name</label>
-                        <input v-model="form.name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="VRRP-GROUP-1" />
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Group Name</label>
+                        <input v-model="form.name" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="VRRP-GROUP-1" />
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Interface</label>
-                            <input v-model="form.interface" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="eth0" />
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Interface</label>
+                            <input v-model="form.interface" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="eth0" />
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">VRID</label>
-                            <input v-model="form.vrid" type="number" min="1" max="255" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="10" />
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">VRID</label>
+                            <input v-model="form.vrid" type="number" min="1" max="255" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="10" />
                         </div>
                     </div>
                     <div>
@@ -184,18 +184,18 @@ function deleteGroup(name) {
                             <button @click="addVirtualAddress" class="text-xs text-primary-600">+ Add</button>
                         </div>
                         <div v-for="(addr, idx) in form.virtual_addresses" :key="idx" class="flex gap-2 mb-2">
-                            <input v-model="form.virtual_addresses[idx]" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono" placeholder="10.0.0.1/24" />
+                            <input v-model="form.virtual_addresses[idx]" class="flex-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-lg px-3 py-2 text-sm font-mono" placeholder="10.0.0.1/24" />
                             <button v-if="form.virtual_addresses.length > 1" @click="removeVirtualAddress(idx)" class="text-red-500 text-xs">X</button>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                            <input v-model="form.priority" type="number" min="1" max="255" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="100" />
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Priority</label>
+                            <input v-model="form.priority" type="number" min="1" max="255" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="100" />
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Preempt Delay</label>
-                            <input v-model="form.preempt_delay" type="number" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="0" />
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Preempt Delay</label>
+                            <input v-model="form.preempt_delay" type="number" min="0" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="0" />
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
@@ -209,12 +209,12 @@ function deleteGroup(name) {
                                 :class="form.preempt ? 'translate-x-6' : 'translate-x-1'"
                             ></span>
                         </button>
-                        <span class="text-sm text-gray-700">Preempt</span>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Preempt</span>
                     </div>
                 </div>
 
                 <div class="flex justify-end gap-2 mt-6">
-                    <button @click="showForm = false" class="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
+                    <button @click="showForm = false" class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200">Cancel</button>
                     <button @click="saveGroup" class="px-4 py-2 text-sm text-white bg-primary-600 rounded-lg hover:bg-primary-700">
                         {{ editingGroup ? 'Update' : 'Create' }} Group
                     </button>
@@ -223,12 +223,12 @@ function deleteGroup(name) {
         </div>
 
         <!-- VRRP Status -->
-        <div v-if="vrrpStatus" class="bg-white rounded-xl border border-gray-200">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">VRRP Status</h2>
+        <div v-if="vrrpStatus" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">VRRP Status</h2>
             </div>
             <div class="p-5">
-                <pre class="text-xs text-gray-700 font-mono whitespace-pre-wrap overflow-x-auto">{{ vrrpStatus }}</pre>
+                <pre class="text-xs text-gray-700 dark:text-gray-300 font-mono whitespace-pre-wrap overflow-x-auto">{{ vrrpStatus }}</pre>
             </div>
         </div>
     </div>

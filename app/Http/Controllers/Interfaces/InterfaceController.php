@@ -52,8 +52,8 @@ class InterfaceController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['interfaces', $type, $name]);
-            $config = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['interfaces', $type, $name]);
+            $config = $this->unwrapConfig($result['data'] ?? [], ['interfaces', $type, $name]);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
@@ -170,8 +170,10 @@ class InterfaceController extends Controller
     /**
      * Parse VyOS "show interfaces" text output into structured data.
      *
-     * Example line:
-     * eth0           192.168.1.1/24         u/u    1500   LAN
+     * Format:
+     * Interface    IP Address        MAC                VRF        MTU  S/L    Description
+     * eth0         -                 7c:5a:1c:57:8a:01  default   1500  u/u
+     * eth0.3600    192.0.2.155/31  7c:5a:1c:57:8a:01  default   1500  u/u
      */
     protected function parseInterfaceList(string $output): array
     {
@@ -181,52 +183,34 @@ class InterfaceController extends Controller
 
         $lines = explode("\n", trim($output));
         $interfaces = [];
-        $currentIf = null;
 
         foreach ($lines as $line) {
-            $trimmed = trim($line);
-
-            // Skip empty lines and header separators
-            if (empty($trimmed) || str_starts_with($trimmed, '---') || str_starts_with($trimmed, 'Codes:')) {
+            // Skip empty lines, headers, separators
+            if (empty(trim($line)) || str_starts_with(trim($line), '---') || str_starts_with(trim($line), 'Codes:')) {
+                continue;
+            }
+            if (preg_match('/^Interface\s+IP\s+Address/i', trim($line))) {
                 continue;
             }
 
-            // Skip column headers
-            if (preg_match('/^Interface\s+IP\s+Address/i', $trimmed)) {
-                continue;
-            }
-
-            // Main interface line: starts with non-whitespace
-            // Format: InterfaceName  IP/Mask  State  Link  Description
-            // or:     InterfaceName  -        u/u    1500  Description
-            if (preg_match('/^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*(.*)?$/', $trimmed, $m)) {
-                $state = $m[3];
-                $link = $m[4];
-
-                // Detect status from admin/link state like "u/u", "A/D", "u/D"
-                $statusParts = explode('/', $state);
-                $adminState = $statusParts[0] ?? '';
-                $linkState = $statusParts[1] ?? '';
-
-                // Determine type from interface name
+            // Main interface line: Interface  IP  MAC  VRF  MTU  S/L  Description
+            if (preg_match('/^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\S+)\s*(.*)?$/', $line, $m)) {
+                $state = $m[6]; // e.g. "u/u", "u/D", "A/D"
                 $type = $this->detectInterfaceType($m[1]);
 
-                $currentIf = [
+                $interfaces[] = [
                     'name' => $m[1],
                     'type' => $type,
                     'ip' => $m[2] === '-' ? '' : $m[2],
+                    'mac' => $m[3] === 'n/a' ? '' : $m[3],
+                    'vrf' => $m[4],
+                    'mtu' => (int) $m[5],
                     'state' => $state,
-                    'admin_state' => $adminState,
-                    'link_state' => $linkState,
-                    'mtu' => is_numeric($link) ? (int) $link : $link,
-                    'description' => trim($m[5] ?? ''),
-                    'mac' => '',
+                    'description' => trim($m[7] ?? ''),
                 ];
-
-                $interfaces[] = $currentIf;
             }
-            // Additional IP address line (indented)
-            elseif (preg_match('/^\s+(\S+\/\d+)/', $trimmed, $m) && !empty($interfaces)) {
+            // Additional IP address line (indented, e.g. "             192.0.2.161/28")
+            elseif (preg_match('/^\s+(\S+\/\d+)/', $line, $m) && !empty($interfaces)) {
                 $lastIdx = count($interfaces) - 1;
                 if ($interfaces[$lastIdx]['ip']) {
                     $interfaces[$lastIdx]['ip'] .= ', ' . $m[1];
@@ -237,6 +221,74 @@ class InterfaceController extends Controller
         }
 
         return $interfaces;
+    }
+
+    /**
+     * Return interface counters as JSON for polling.
+     *
+     * Calls "show interfaces counters" and parses the tabular output.
+     */
+    public function counters()
+    {
+        $node = $this->getActiveNode();
+
+        if (!$node) {
+            return response()->json(['error' => 'No active node'], 404);
+        }
+
+        $client = $this->makeClient($node);
+
+        try {
+            $result = $client->show(['interfaces', 'counters']);
+            $data = $this->parseCounters($result['data'] ?? '');
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Parse "show interfaces counters" text output.
+     *
+     * Expected format:
+     * Interface    Rx Packets    Rx Bytes    Tx Packets    Tx Bytes
+     * ---------    ----------    --------    ----------    --------
+     * eth0         1234567       987654321   876543        123456789
+     */
+    protected function parseCounters(string $output): array
+    {
+        if (empty($output)) {
+            return [];
+        }
+
+        $lines = explode("\n", trim($output));
+        $counters = [];
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+
+            // Skip empty lines, headers, separators
+            if (empty($trimmed) || str_starts_with($trimmed, '---') || str_starts_with($trimmed, '===')) {
+                continue;
+            }
+            if (preg_match('/^Interface\s+/i', $trimmed)) {
+                continue;
+            }
+
+            // Data row: Interface  RxPkts  RxBytes  TxPkts  TxBytes
+            if (preg_match('/^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/', $trimmed, $m)) {
+                $counters[] = [
+                    'name' => $m[1],
+                    'rx_packets' => (int) $m[2],
+                    'rx_bytes' => (int) $m[3],
+                    'tx_packets' => (int) $m[4],
+                    'tx_bytes' => (int) $m[5],
+                ];
+            }
+        }
+
+        return $counters;
     }
 
     protected function detectInterfaceType(string $name): string

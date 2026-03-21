@@ -25,14 +25,15 @@ class FirewallController extends Controller
         $error = null;
 
         try {
-            $firewallConfig = $client->showConfig(['firewall']);
+            $result = $client->showConfigSafe(['firewall']);
+            $firewallConfig = $this->unwrapConfig($result['data'] ?? [], ['firewall']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
 
         return Inertia::render('Firewall/Index', [
             'node' => $node->only('id', 'name', 'host'),
-            'firewallConfig' => $firewallConfig['data'] ?? [],
+            'firewallConfig' => $firewallConfig,
             'error' => $error,
         ]);
     }
@@ -51,14 +52,15 @@ class FirewallController extends Controller
         $error = null;
 
         try {
-            $groups = $client->showConfig(['firewall', 'group']);
+            $result = $client->showConfigSafe(['firewall', 'group']);
+            $groups = $this->unwrapConfig($result['data'] ?? [], ['firewall', 'group']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
 
         return Inertia::render('Firewall/Groups', [
             'node' => $node->only('id', 'name', 'host'),
-            'groups' => $groups['data'] ?? [],
+            'groups' => $groups,
             'error' => $error,
         ]);
     }
@@ -67,14 +69,16 @@ class FirewallController extends Controller
     {
         $request->validate([
             'type' => 'required|string|in:address-group,network-group,port-group,interface-group',
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255|regex:/^[a-zA-Z0-9._-]+$/',
             'members' => 'required|array|min:1',
             'members.*' => 'required|string',
             'description' => 'nullable|string|max:255',
+        ], [
+            'name.regex' => 'Group name can only contain alphanumeric characters, hyphens, underscores and dots.',
         ]);
 
         $type = $request->input('type');
-        $name = $request->input('name');
+        $name = preg_replace('/[^a-zA-Z0-9._-]/', '-', $request->input('name'));
         $members = $request->input('members');
         $description = $request->input('description');
 
@@ -109,6 +113,29 @@ class FirewallController extends Controller
                 ->with('success', "Group '{$name}' created successfully.");
         } catch (\Exception $e) {
             return back()->with('error', "Failed to create group: {$e->getMessage()}");
+        }
+    }
+
+    public function stats()
+    {
+        $node = $this->getActiveNode();
+
+        if (!$node) {
+            return response()->json(['error' => 'No active node'], 400);
+        }
+
+        $client = $this->makeClient($node);
+
+        try {
+            $result = $client->show(['firewall', 'statistics']);
+            return response()->json([
+                'stats' => $result['data'] ?? '',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'stats' => null,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 

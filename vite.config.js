@@ -22,6 +22,8 @@ export default defineConfig({
     resolve: {
         alias: {
             ziggy: 'ziggy-js',
+            'xterm': '@xterm/xterm',
+            'xterm/css/xterm.css': '@xterm/xterm/css/xterm.css',
         },
     },
 });

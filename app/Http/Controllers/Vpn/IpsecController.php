@@ -26,7 +26,8 @@ class IpsecController extends Controller
         $error = null;
 
         try {
-            $ipsecConfig = $client->showConfig(['vpn', 'ipsec']);
+            $result = $client->showConfigSafe(['vpn', 'ipsec']);
+            $ipsecConfig = $this->unwrapConfig($result['data'] ?? [], ['vpn', 'ipsec']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
@@ -39,10 +40,28 @@ class IpsecController extends Controller
 
         return Inertia::render('Vpn/Ipsec', [
             'node' => $node->only('id', 'name', 'host'),
-            'ipsecConfig' => $ipsecConfig['data'] ?? [],
+            'ipsecConfig' => $ipsecConfig,
             'ipsecStatus' => $ipsecStatus['data'] ?? '',
             'error' => $error,
         ]);
+    }
+
+    public function status()
+    {
+        $node = $this->getActiveNode();
+
+        if (!$node) {
+            return response()->json(['error' => 'No active node'], 400);
+        }
+
+        $client = $this->makeClient($node);
+
+        try {
+            $result = $client->show(['vpn', 'ipsec', 'sa']);
+            return response()->json(['status' => $result['data'] ?? '']);
+        } catch (\Exception $e) {
+            return response()->json(['status' => null, 'error' => $e->getMessage()]);
+        }
     }
 
     public function update(Request $request)

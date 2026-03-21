@@ -11,6 +11,107 @@ class DhcpController extends Controller
 {
     use InteractsWithVyos;
 
+    /**
+     * Fetch all DHCP static mappings as a flat JSON array.
+     */
+    public function staticMappings()
+    {
+        $node = $this->getActiveNode();
+
+        if (!$node) {
+            return response()->json(['mappings' => [], 'subnets' => []], 200);
+        }
+
+        $client = $this->makeClient($node);
+        $mappings = [];
+        $subnetList = [];
+
+        try {
+            $result = $client->showConfigSafe(['service', 'dhcp-server']);
+            $dhcpConfig = $this->unwrapConfig($result['data'] ?? [], ['service', 'dhcp-server']);
+
+            if (!empty($dhcpConfig['shared-network-name'])) {
+                foreach ($dhcpConfig['shared-network-name'] as $netName => $net) {
+                    if (empty($net['subnet'])) continue;
+                    foreach ($net['subnet'] as $cidr => $sub) {
+                        $subnetList[] = ['network' => $netName, 'cidr' => $cidr, 'label' => "{$netName} — {$cidr}"];
+                        if (!empty($sub['static-mapping'])) {
+                            foreach ($sub['static-mapping'] as $hostname => $m) {
+                                $mappings[] = [
+                                    'subnet' => $netName,
+                                    'hostname' => $hostname,
+                                    'mac' => $m['mac'] ?? $m['mac-address'] ?? '',
+                                    'ip' => $m['ip-address'] ?? '',
+                                ];
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            return response()->json(['mappings' => [], 'subnets' => [], 'error' => $e->getMessage()], 200);
+        }
+
+        return response()->json(['mappings' => $mappings, 'subnets' => $subnetList]);
+    }
+
+    /**
+     * Add a DHCP static mapping via VyOS configure commands.
+     */
+    public function storeStaticMapping(Request $request)
+    {
+        $request->validate([
+            'subnet' => 'required|string',
+            'hostname' => 'required|string|max:255',
+            'mac' => ['required', 'regex:/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/'],
+            'ip' => 'required|ip',
+        ]);
+
+        $subnet = $request->input('subnet');
+        $hostname = $request->input('hostname');
+        $mac = $request->input('mac');
+        $ip = $request->input('ip');
+
+        $basePath = ['service', 'dhcp-server', 'shared-network-name', $subnet, 'static-mapping', $hostname];
+
+        $operations = [
+            ['action' => 'set', 'path' => array_merge($basePath, ['mac-address']), 'value' => $mac],
+            ['action' => 'set', 'path' => array_merge($basePath, ['ip-address']), 'value' => $ip],
+        ];
+
+        try {
+            $this->applyConfig($operations);
+            return response()->json(['success' => true, 'message' => "Static mapping '{$hostname}' added."]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * Delete a DHCP static mapping.
+     */
+    public function destroyStaticMapping(Request $request)
+    {
+        $request->validate([
+            'subnet' => 'required|string',
+            'hostname' => 'required|string',
+        ]);
+
+        $subnet = $request->input('subnet');
+        $hostname = $request->input('hostname');
+
+        $operations = [
+            ['action' => 'delete', 'path' => ['service', 'dhcp-server', 'shared-network-name', $subnet, 'static-mapping', $hostname]],
+        ];
+
+        try {
+            $this->applyConfig($operations);
+            return response()->json(['success' => true, 'message' => "Static mapping '{$hostname}' deleted."]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
     public function index()
     {
         $node = $this->getActiveNode();
@@ -25,14 +126,15 @@ class DhcpController extends Controller
         $error = null;
 
         try {
-            $dhcpConfig = $client->showConfig(['service', 'dhcp-server']);
+            $result = $client->showConfigSafe(['service', 'dhcp-server']);
+            $dhcpConfig = $this->unwrapConfig($result['data'] ?? [], ['service', 'dhcp-server']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
 
         return Inertia::render('Services/Dhcp', [
             'node' => $node->only('id', 'name', 'host'),
-            'dhcpConfig' => $dhcpConfig['data'] ?? [],
+            'dhcpConfig' => $dhcpConfig,
             'error' => $error,
         ]);
     }

@@ -28,8 +28,8 @@ function updateGeneral() {
 <template>
     <div>
         <div class="mb-6">
-            <h1 class="text-2xl font-bold text-gray-900">BGP Overview</h1>
-            <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">BGP Overview</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
         </div>
 
         <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-6 mb-6">
@@ -39,16 +39,16 @@ function updateGeneral() {
 
         <!-- Stats -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
-                <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">Local AS</div>
-                <div class="mt-1 text-2xl font-semibold text-gray-900">{{ config?.system_as || 'Not set' }}</div>
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Local AS</div>
+                <div class="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ config?.system_as || 'Not set' }}</div>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
-                <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Neighbors</div>
-                <div class="mt-1 text-2xl font-semibold text-gray-900">{{ neighborCount }}</div>
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Neighbors</div>
+                <div class="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ neighborCount }}</div>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
-                <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">Established</div>
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Established</div>
                 <div class="mt-1 text-2xl font-semibold" :class="establishedCount > 0 ? 'text-green-600' : 'text-gray-900'">
                     {{ establishedCount }}
                 </div>
@@ -56,26 +56,26 @@ function updateGeneral() {
         </div>
 
         <!-- General Config -->
-        <div class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
-            <h2 class="font-semibold text-gray-900 mb-4">General Settings</h2>
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6">
+            <h2 class="font-semibold text-gray-900 dark:text-gray-100 mb-4">General Settings</h2>
             <form @submit.prevent="updateGeneral" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">System AS Number</label>
+                    <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">System AS Number</label>
                     <input
                         v-model="form.system_as"
                         type="number"
                         min="1"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                     />
                     <p v-if="form.errors.system_as" class="text-xs text-red-600 mt-1">{{ form.errors.system_as }}</p>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Router ID</label>
+                    <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Router ID</label>
                     <input
                         v-model="form.router_id"
                         type="text"
                         placeholder="e.g. 10.0.0.1"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                     />
                     <p v-if="form.errors.router_id" class="text-xs text-red-600 mt-1">{{ form.errors.router_id }}</p>
                 </div>
@@ -114,9 +114,9 @@ function updateGeneral() {
         </div>
 
         <!-- BGP Summary Output -->
-        <div v-if="bgpSummary" class="bg-white rounded-xl border border-gray-200">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">BGP Summary</h2>
+        <div v-if="bgpSummary" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">BGP Summary</h2>
             </div>
             <div class="p-5">
                 <pre class="text-xs text-gray-700 font-mono whitespace-pre-wrap overflow-x-auto">{{ bgpSummary }}</pre>

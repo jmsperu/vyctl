@@ -25,27 +25,17 @@ class RuleController extends Controller
         $groups = [];
         $error = null;
 
-        try {
-            $rules = $client->showConfig(['firewall', $family, 'name', $chain, 'rule']);
-        } catch (\Exception $e) {
-            // No rules yet is fine
-            if (!str_contains($e->getMessage(), 'empty')) {
-                $error = $e->getMessage();
-            }
-        }
-
-        try {
-            $groups = $client->showConfig(['firewall', 'group']);
-        } catch (\Exception $e) {
-            // No groups is fine
-        }
+        $rulesPath = ['firewall', $family, 'name', $chain, 'rule'];
+        $rulesResult = $client->showConfigSafe($rulesPath);
+        $groupsPath = ['firewall', 'group'];
+        $groupsResult = $client->showConfigSafe($groupsPath);
 
         return Inertia::render('Firewall/Rules', [
             'node' => $node->only('id', 'name', 'host'),
             'family' => $family,
             'chain' => $chain,
-            'rules' => $rules['data'] ?? [],
-            'groups' => $groups['data'] ?? [],
+            'rules' => $this->unwrapConfig($rulesResult['data'] ?? [], $rulesPath),
+            'groups' => $this->unwrapConfig($groupsResult['data'] ?? [], $groupsPath),
             'error' => $error,
         ]);
     }

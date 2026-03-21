@@ -99,8 +99,8 @@ function statusColor(status) {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">BGP Neighbors</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">BGP Neighbors</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <button
                 @click="openAdd"
@@ -116,9 +116,9 @@ function statusColor(status) {
         </div>
 
         <!-- Add/Edit Form -->
-        <div v-if="showForm" class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+        <div v-if="showForm" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="font-semibold text-gray-900">{{ editingNeighbor ? `Edit ${editingNeighbor}` : 'Add Neighbor' }}</h2>
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">{{ editingNeighbor ? `Edit ${editingNeighbor}` : 'Add Neighbor' }}</h2>
                 <button @click="showForm = false" class="text-gray-400 hover:text-gray-600 text-sm">Cancel</button>
             </div>
             <form @submit.prevent="submit" class="space-y-4">
@@ -130,7 +130,7 @@ function statusColor(status) {
                             type="text"
                             :disabled="!!editingNeighbor"
                             placeholder="10.0.0.1"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500 disabled:bg-gray-50"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500 disabled:bg-gray-50"
                         />
                         <p v-if="form.errors.ip" class="text-xs text-red-600 mt-1">{{ form.errors.ip }}</p>
                     </div>
@@ -141,7 +141,7 @@ function statusColor(status) {
                             type="number"
                             min="1"
                             placeholder="65000"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                         />
                         <p v-if="form.errors.remote_as" class="text-xs text-red-600 mt-1">{{ form.errors.remote_as }}</p>
                     </div>
@@ -151,7 +151,7 @@ function statusColor(status) {
                             v-model="form.description"
                             type="text"
                             placeholder="Upstream provider"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                         />
                     </div>
                 </div>
@@ -162,7 +162,7 @@ function statusColor(status) {
                             v-model="form.update_source"
                             type="text"
                             placeholder="lo or IP address"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                         />
                     </div>
                     <div>
@@ -171,7 +171,7 @@ function statusColor(status) {
                             v-model="form.password"
                             type="password"
                             placeholder="MD5 password"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                         />
                     </div>
                     <div>
@@ -194,7 +194,7 @@ function statusColor(status) {
                         <label class="block text-xs font-medium text-gray-500 mb-1">Route-Map In</label>
                         <select
                             v-model="form.route_map_in"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                         >
                             <option value="">None</option>
                             <option v-for="rm in routeMaps" :key="rm" :value="rm">{{ rm }}</option>
@@ -204,7 +204,7 @@ function statusColor(status) {
                         <label class="block text-xs font-medium text-gray-500 mb-1">Route-Map Out</label>
                         <select
                             v-model="form.route_map_out"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                         >
                             <option value="">None</option>
                             <option v-for="rm in routeMaps" :key="rm" :value="rm">{{ rm }}</option>
@@ -224,9 +224,9 @@ function statusColor(status) {
         </div>
 
         <!-- Neighbors Table -->
-        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
                     <tr>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Neighbor IP</th>
                         <th class="text-left px-5 py-3 font-medium text-gray-500">Remote AS</th>
@@ -237,8 +237,8 @@ function statusColor(status) {
                         <th class="text-right px-5 py-3 font-medium text-gray-500">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <tr v-for="n in neighbors" :key="n.ip" class="hover:bg-gray-50">
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <tr v-for="n in neighbors" :key="n.ip" class="hover:bg-gray-50 dark:hover:bg-gray-700">
                         <td class="px-5 py-3 font-mono text-gray-900">{{ n.ip }}</td>
                         <td class="px-5 py-3 text-gray-600">{{ n.remote_as }}</td>
                         <td class="px-5 py-3">

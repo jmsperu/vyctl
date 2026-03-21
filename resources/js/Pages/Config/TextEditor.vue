@@ -27,8 +27,8 @@ function loadConfig() {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Configuration Editor</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Configuration Editor</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <div class="flex gap-2">
                 <button
@@ -59,21 +59,21 @@ function loadConfig() {
             Loading this config will replace the current running configuration. You will still need to commit and save.
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h2 class="font-semibold text-gray-900">Full Configuration</h2>
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">Full Configuration</h2>
                 <span class="text-xs text-gray-400">{{ configText.split('\n').length }} lines</span>
             </div>
             <div class="p-0">
                 <textarea
                     v-if="editing"
                     v-model="configText"
-                    class="w-full h-[calc(100vh-300px)] p-5 font-mono text-xs text-gray-800 bg-gray-50 border-0 resize-none focus:ring-0 focus:outline-none"
+                    class="w-full h-[calc(100vh-300px)] p-5 font-mono text-xs text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900 border-0 resize-none focus:ring-0 focus:outline-none"
                     spellcheck="false"
                 ></textarea>
                 <pre
                     v-else
-                    class="w-full h-[calc(100vh-300px)] p-5 font-mono text-xs text-gray-700 bg-gray-50 overflow-auto whitespace-pre-wrap"
+                    class="w-full h-[calc(100vh-300px)] p-5 font-mono text-xs text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 overflow-auto whitespace-pre-wrap"
                 >{{ configText || 'No configuration loaded.' }}</pre>
             </div>
         </div>

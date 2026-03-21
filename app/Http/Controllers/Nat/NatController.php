@@ -25,16 +25,19 @@ class NatController extends Controller
         $error = null;
 
         try {
-            $rules = $client->showConfig(['nat', 'source', 'rule']);
+            $result = $client->showConfigSafe(['nat', 'source', 'rule']);
+            $rules = $this->unwrapConfig($result['data'] ?? [], ['nat', 'source', 'rule']);
         } catch (\Exception $e) {
-            if (!str_contains($e->getMessage(), 'empty')) {
-                $error = $e->getMessage();
-            }
+            $error = $e->getMessage();
+        }
+
+        if (!is_array($rules)) {
+            $rules = [];
         }
 
         return Inertia::render('Nat/Source', [
             'node' => $node->only('id', 'name', 'host'),
-            'rules' => $rules['data'] ?? [],
+            'rules' => $rules,
             'error' => $error,
         ]);
     }
@@ -53,18 +56,57 @@ class NatController extends Controller
         $error = null;
 
         try {
-            $rules = $client->showConfig(['nat', 'destination', 'rule']);
+            $result = $client->showConfigSafe(['nat', 'destination', 'rule']);
+            $rules = $this->unwrapConfig($result['data'] ?? [], ['nat', 'destination', 'rule']);
         } catch (\Exception $e) {
-            if (!str_contains($e->getMessage(), 'empty')) {
-                $error = $e->getMessage();
-            }
+            $error = $e->getMessage();
+        }
+
+        if (!is_array($rules)) {
+            $rules = [];
         }
 
         return Inertia::render('Nat/Destination', [
             'node' => $node->only('id', 'name', 'host'),
-            'rules' => $rules['data'] ?? [],
+            'rules' => $rules,
             'error' => $error,
         ]);
+    }
+
+    public function sourceStats()
+    {
+        $node = $this->getActiveNode();
+
+        if (!$node) {
+            return response()->json(['error' => 'No active node'], 400);
+        }
+
+        $client = $this->makeClient($node);
+
+        try {
+            $result = $client->show(['nat', 'source', 'statistics']);
+            return response()->json(['stats' => $result['data'] ?? '']);
+        } catch (\Exception $e) {
+            return response()->json(['stats' => null, 'error' => $e->getMessage()]);
+        }
+    }
+
+    public function destinationStats()
+    {
+        $node = $this->getActiveNode();
+
+        if (!$node) {
+            return response()->json(['error' => 'No active node'], 400);
+        }
+
+        $client = $this->makeClient($node);
+
+        try {
+            $result = $client->show(['nat', 'destination', 'statistics']);
+            return response()->json(['stats' => $result['data'] ?? '']);
+        } catch (\Exception $e) {
+            return response()->json(['stats' => null, 'error' => $e->getMessage()]);
+        }
     }
 
     public function storeSource(Request $request)

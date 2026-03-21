@@ -26,8 +26,8 @@ class BgpController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['protocols', 'bgp']);
-            $bgpConfig = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['protocols', 'bgp']);
+            $bgpConfig = $this->unwrapConfig($result['data'] ?? [], ['protocols', 'bgp']);
         } catch (\Exception $e) {
             // No BGP config yet is fine
             $bgpConfig = [];
@@ -88,8 +88,8 @@ class BgpController extends Controller
         $error = null;
 
         try {
-            $result = $client->showConfig(['protocols', 'bgp']);
-            $bgpConfig = $result['data'] ?? [];
+            $result = $client->showConfigSafe(['protocols', 'bgp']);
+            $bgpConfig = $this->unwrapConfig($result['data'] ?? [], ['protocols', 'bgp']);
         } catch (\Exception $e) {
             $bgpConfig = [];
         }
@@ -126,8 +126,8 @@ class BgpController extends Controller
         $routeMaps = [];
         $prefixLists = [];
         try {
-            $policyConfig = $client->showConfig(['policy']);
-            $policyData = $policyConfig['data'] ?? [];
+            $policyConfig = $client->showConfigSafe(['policy']);
+            $policyData = $this->unwrapConfig($policyConfig['data'] ?? [], ['policy']);
             if (isset($policyData['route-map'])) {
                 $routeMaps = array_keys($policyData['route-map']);
             }

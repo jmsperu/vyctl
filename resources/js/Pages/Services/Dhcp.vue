@@ -1,6 +1,7 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
+import axios from 'axios';
 import AppLayout from '../../Layouts/AppLayout.vue';
 
 defineOptions({ layout: AppLayout });
@@ -12,6 +13,71 @@ const props = defineProps({
 });
 
 const editing = ref(false);
+const activeTab = ref('config');
+
+// ── Static Mappings (dedicated section) ──
+const staticMappings = ref([]);
+const availableSubnets = ref([]);
+const loadingMappings = ref(false);
+const showAddMappingModal = ref(false);
+const mappingForm = ref({ subnet: '', hostname: '', mac: '', ip: '' });
+const mappingError = ref('');
+const savingMapping = ref(false);
+
+async function fetchStaticMappings() {
+    loadingMappings.value = true;
+    try {
+        const res = await axios.get(route('services.dhcp.static-mappings'));
+        staticMappings.value = res.data.mappings || [];
+        availableSubnets.value = res.data.subnets || [];
+    } catch (e) {
+        console.error('Failed to fetch static mappings', e);
+    } finally {
+        loadingMappings.value = false;
+    }
+}
+
+async function addMapping() {
+    mappingError.value = '';
+    savingMapping.value = true;
+    try {
+        await axios.post(route('services.dhcp.static-mappings.store'), mappingForm.value);
+        showAddMappingModal.value = false;
+        mappingForm.value = { subnet: '', hostname: '', mac: '', ip: '' };
+        await fetchStaticMappings();
+    } catch (e) {
+        mappingError.value = e.response?.data?.message || 'Failed to add mapping.';
+    } finally {
+        savingMapping.value = false;
+    }
+}
+
+async function deleteMapping(mapping) {
+    if (!confirm(`Delete static mapping "${mapping.hostname}"?`)) return;
+    try {
+        await axios.delete(route('services.dhcp.static-mappings.destroy'), {
+            data: { subnet: mapping.subnet, hostname: mapping.hostname },
+        });
+        await fetchStaticMappings();
+    } catch (e) {
+        alert(e.response?.data?.message || 'Failed to delete mapping.');
+    }
+}
+
+function openAddMappingModal() {
+    mappingForm.value = {
+        subnet: availableSubnets.value.length ? availableSubnets.value[0].network : '',
+        hostname: '',
+        mac: '',
+        ip: '',
+    };
+    mappingError.value = '';
+    showAddMappingModal.value = true;
+}
+
+onMounted(() => {
+    fetchStaticMappings();
+});
 
 const sharedNetworks = ref(buildNetworks(props.dhcpConfig));
 
@@ -98,8 +164,8 @@ function save() {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">DHCP Server</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">DHCP Server</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <div class="flex gap-2">
                 <button
@@ -124,20 +190,86 @@ function save() {
             <p class="text-sm text-red-600 mt-1">{{ error }}</p>
         </div>
 
+        <!-- Tabs -->
+        <div class="flex gap-1 mb-6 bg-gray-100 dark:bg-gray-800 rounded-lg p-1 w-fit">
+            <button
+                @click="activeTab = 'config'"
+                class="px-4 py-2 text-sm font-medium rounded-md transition-colors"
+                :class="activeTab === 'config' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+            >
+                Configuration
+            </button>
+            <button
+                @click="activeTab = 'static-mappings'"
+                class="px-4 py-2 text-sm font-medium rounded-md transition-colors"
+                :class="activeTab === 'static-mappings' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+            >
+                Static Mappings
+                <span v-if="staticMappings.length" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-300">{{ staticMappings.length }}</span>
+            </button>
+        </div>
+
+        <!-- ═══════════ Static Mappings Tab ═══════════ -->
+        <div v-if="activeTab === 'static-mappings'">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <h2 class="font-semibold text-gray-900 dark:text-gray-100">Static Mappings</h2>
+                    <div class="flex gap-2">
+                        <button @click="fetchStaticMappings" :disabled="loadingMappings" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 transition-colors">
+                            {{ loadingMappings ? 'Loading...' : 'Refresh' }}
+                        </button>
+                        <button @click="openAddMappingModal" class="px-4 py-1.5 text-sm font-medium rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors">
+                            Add Mapping
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table v-if="staticMappings.length" class="w-full text-sm">
+                        <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+                            <tr>
+                                <th class="text-left px-5 py-3 font-medium text-gray-500">Subnet</th>
+                                <th class="text-left px-5 py-3 font-medium text-gray-500">Hostname</th>
+                                <th class="text-left px-5 py-3 font-medium text-gray-500">MAC Address</th>
+                                <th class="text-left px-5 py-3 font-medium text-gray-500">IP Address</th>
+                                <th class="text-right px-5 py-3 font-medium text-gray-500">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                            <tr v-for="mapping in staticMappings" :key="mapping.subnet + mapping.hostname" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                <td class="px-5 py-3 text-gray-700 dark:text-gray-300">{{ mapping.subnet }}</td>
+                                <td class="px-5 py-3 font-medium text-gray-900 dark:text-gray-100">{{ mapping.hostname }}</td>
+                                <td class="px-5 py-3 font-mono text-gray-700 dark:text-gray-300">{{ mapping.mac }}</td>
+                                <td class="px-5 py-3 font-mono text-gray-700 dark:text-gray-300">{{ mapping.ip }}</td>
+                                <td class="px-5 py-3 text-right">
+                                    <button @click="deleteMapping(mapping)" class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-sm font-medium">Delete</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div v-else class="p-8 text-center text-gray-400">
+                        {{ loadingMappings ? 'Loading static mappings...' : 'No static mappings configured.' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════ Configuration Tab ═══════════ -->
+        <div v-if="activeTab === 'config'">
+
         <!-- No config -->
-        <div v-if="!sharedNetworks.length && !editing" class="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400">
+        <div v-if="!sharedNetworks.length && !editing" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-400">
             No DHCP shared networks configured.
             <button @click="editing = true; addNetwork()" class="ml-2 text-primary-600 hover:underline">Add one</button>
         </div>
 
         <!-- Shared Networks -->
-        <div v-for="(net, nIdx) in sharedNetworks" :key="nIdx" class="bg-white rounded-xl border border-gray-200 mb-4">
-            <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+        <div v-for="(net, nIdx) in sharedNetworks" :key="nIdx" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 mb-4">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
                 <div v-if="editing" class="flex items-center gap-2 flex-1">
                     <label class="text-xs font-medium text-gray-500">Network Name</label>
                     <input v-model="net.name" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm flex-1" placeholder="LAN" />
                 </div>
-                <h2 v-else class="font-semibold text-gray-900">{{ net.name }}</h2>
+                <h2 v-else class="font-semibold text-gray-900 dark:text-gray-100">{{ net.name }}</h2>
                 <button v-if="editing" @click="removeNetwork(nIdx)" class="text-red-500 hover:text-red-700 text-xs ml-4">Remove Network</button>
             </div>
 
@@ -258,12 +390,82 @@ function save() {
         </div>
 
         <!-- Raw Config -->
-        <div v-if="!editing && dhcpConfig && Object.keys(dhcpConfig).length" class="mt-4 bg-white rounded-xl border border-gray-200">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">Raw Configuration</h2>
+        <div v-if="!editing && dhcpConfig && Object.keys(dhcpConfig).length" class="mt-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">Raw Configuration</h2>
             </div>
             <div class="p-5">
                 <pre class="text-xs text-gray-700 font-mono whitespace-pre-wrap overflow-x-auto">{{ JSON.stringify(dhcpConfig, null, 2) }}</pre>
+            </div>
+        </div>
+
+        </div><!-- end config tab -->
+
+        <!-- ═══════════ Add Static Mapping Modal ═══════════ -->
+        <div v-if="showAddMappingModal" class="fixed inset-0 z-50 flex items-center justify-center">
+            <div class="absolute inset-0 bg-black/50" @click="showAddMappingModal = false"></div>
+            <div class="relative bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Add Static Mapping</h2>
+
+                <div v-if="mappingError" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                    {{ mappingError }}
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Shared Network</label>
+                        <select
+                            v-model="mappingForm.subnet"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                        >
+                            <option value="" disabled>Select a subnet</option>
+                            <option v-for="s in availableSubnets" :key="s.network" :value="s.network">{{ s.label }}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Hostname</label>
+                        <input
+                            v-model="mappingForm.hostname"
+                            type="text"
+                            placeholder="e.g. printer-01"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">MAC Address</label>
+                        <input
+                            v-model="mappingForm.mac"
+                            type="text"
+                            placeholder="e.g. 00:11:22:33:44:55"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">IP Address</label>
+                        <input
+                            v-model="mappingForm.ip"
+                            type="text"
+                            placeholder="e.g. 192.168.1.100"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                        />
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-6">
+                    <button
+                        @click="showAddMappingModal = false"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        @click="addMapping"
+                        :disabled="savingMapping || !mappingForm.subnet || !mappingForm.hostname || !mappingForm.mac || !mappingForm.ip"
+                        class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        {{ savingMapping ? 'Adding...' : 'Add Mapping' }}
+                    </button>
+                </div>
             </div>
         </div>
     </div>

@@ -31,6 +31,30 @@ function defaultForm() {
     };
 }
 
+const showStats = ref(false);
+const statsData = ref(null);
+const statsLoading = ref(false);
+
+async function fetchStats() {
+    statsLoading.value = true;
+    try {
+        const res = await fetch(route('nat.source.stats'), {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        const data = await res.json();
+        statsData.value = data.stats;
+    } catch (e) {
+        statsData.value = null;
+    } finally {
+        statsLoading.value = false;
+    }
+}
+
+function toggleStats() {
+    showStats.value = !showStats.value;
+    if (showStats.value && !statsData.value) fetchStats();
+}
+
 const sortedRules = computed(() => {
     if (!props.rules || typeof props.rules !== 'object') return [];
     return Object.entries(props.rules)
@@ -103,8 +127,8 @@ function formatSource(rule) {
     <div>
         <div class="mb-6 flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Source NAT</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Source NAT</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <div class="flex gap-2">
                 <Link :href="route('nat.destination')"
@@ -120,6 +144,24 @@ function formatSource(rule) {
             </div>
         </div>
 
+        <!-- Statistics -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 mb-4">
+            <button @click="toggleStats" class="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <h3 class="font-semibold text-gray-900 dark:text-gray-100 text-sm">Source NAT Statistics</h3>
+                <div class="flex items-center gap-2">
+                    <button v-if="showStats" @click.stop="fetchStats" class="text-xs text-primary-500 hover:text-primary-700">Refresh</button>
+                    <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{ 'rotate-180': showStats }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+            </button>
+            <div v-if="showStats" class="px-5 pb-5">
+                <div v-if="statsLoading" class="text-sm text-gray-500">Loading statistics...</div>
+                <pre v-else-if="statsData" class="text-xs text-gray-700 font-mono whitespace-pre-wrap overflow-x-auto bg-gray-50 dark:bg-gray-900 rounded-lg p-4">{{ typeof statsData === 'string' ? statsData : JSON.stringify(statsData, null, 2) }}</pre>
+                <div v-else class="text-sm text-gray-400">No statistics available.</div>
+            </div>
+        </div>
+
         <!-- Error state -->
         <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-6 mb-4">
             <h3 class="font-medium text-red-800">Error</h3>
@@ -127,24 +169,24 @@ function formatSource(rule) {
         </div>
 
         <!-- Add/Edit Form -->
-        <div v-if="showAddForm" class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
-            <h3 class="font-semibold text-gray-900 mb-4">{{ editingRule ? `Edit Rule ${editingRule}` : 'Add Source NAT Rule' }}</h3>
+        <div v-if="showAddForm" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6">
+            <h3 class="font-semibold text-gray-900 dark:text-gray-100 mb-4">{{ editingRule ? `Edit Rule ${editingRule}` : 'Add Source NAT Rule' }}</h3>
             <form @submit.prevent="submitRule" class="space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1">Rule Number</label>
+                        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Rule Number</label>
                         <input v-model="form.rule_number" type="number" min="1" :disabled="!!editingRule" required
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100" />
+                            class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100" />
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1">Outbound Interface</label>
+                        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Outbound Interface</label>
                         <input v-model="form.outbound_interface" type="text" placeholder="e.g. eth0"
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                            class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1">Description</label>
+                        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
                         <input v-model="form.description" type="text" placeholder="Rule description"
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                            class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
                     </div>
                 </div>
 
@@ -153,14 +195,14 @@ function formatSource(rule) {
                     <div class="space-y-3">
                         <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Source</h4>
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">Address</label>
+                            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Address</label>
                             <input v-model="form.source_address" type="text" placeholder="e.g. 10.0.0.0/24"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">Port</label>
+                            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Port</label>
                             <input v-model="form.source_port" type="text" placeholder="e.g. 80,443"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
                         </div>
                     </div>
                     <!-- Translation -->
@@ -173,14 +215,14 @@ function formatSource(rule) {
                             </label>
                         </div>
                         <div v-if="!form.masquerade">
-                            <label class="block text-xs font-medium text-gray-700 mb-1">Address</label>
+                            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Address</label>
                             <input v-model="form.translation_address" type="text" placeholder="e.g. 203.0.113.1"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">Port</label>
+                            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Port</label>
                             <input v-model="form.translation_port" type="text" placeholder="e.g. 8080"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
+                                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500" />
                         </div>
                     </div>
                 </div>
@@ -207,14 +249,14 @@ function formatSource(rule) {
         </div>
 
         <!-- Rules Table -->
-        <div class="bg-white rounded-xl border border-gray-200">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h2 class="font-semibold text-gray-900">Source NAT Rules</h2>
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">Source NAT Rules</h2>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
-                        <tr class="border-b border-gray-200 bg-gray-50">
+                        <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
                             <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Rule#</th>
                             <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Description</th>
                             <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Outbound IF</th>
@@ -224,8 +266,8 @@ function formatSource(rule) {
                             <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        <tr v-for="rule in sortedRules" :key="rule.number" class="hover:bg-gray-50">
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <tr v-for="rule in sortedRules" :key="rule.number" class="hover:bg-gray-50 dark:hover:bg-gray-700">
                             <td class="px-4 py-3 font-mono font-medium text-gray-900">{{ rule.number }}</td>
                             <td class="px-4 py-3 text-gray-700 text-xs max-w-[200px] truncate">{{ rule.description || '' }}</td>
                             <td class="px-4 py-3 font-mono text-gray-700 text-xs">{{ rule['outbound-interface']?.name || '-' }}</td>

@@ -25,14 +25,15 @@ class SshController extends Controller
         $error = null;
 
         try {
-            $sshConfig = $client->showConfig(['service', 'ssh']);
+            $result = $client->showConfigSafe(['service', 'ssh']);
+            $sshConfig = $this->unwrapConfig($result['data'] ?? [], ['service', 'ssh']);
         } catch (\Exception $e) {
             $error = $e->getMessage();
         }
 
         return Inertia::render('Services/Ssh', [
             'node' => $node->only('id', 'name', 'host'),
-            'sshConfig' => $sshConfig['data'] ?? [],
+            'sshConfig' => $sshConfig,
             'error' => $error,
         ]);
     }

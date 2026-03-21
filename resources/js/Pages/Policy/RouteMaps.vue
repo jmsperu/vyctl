@@ -100,8 +100,8 @@ function deleteRouteMap(name) {
     <div>
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Route Maps</h1>
-                <p class="text-sm text-gray-500 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Route Maps</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ node?.name }} &mdash; {{ node?.host }}</p>
             </div>
             <button
                 @click="openAdd"
@@ -117,9 +117,9 @@ function deleteRouteMap(name) {
         </div>
 
         <!-- Add/Edit Form -->
-        <div v-if="showForm" class="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+        <div v-if="showForm" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="font-semibold text-gray-900">{{ form.name ? `Edit: ${form.name}` : 'New Route Map' }}</h2>
+                <h2 class="font-semibold text-gray-900 dark:text-gray-100">{{ form.name ? `Edit: ${form.name}` : 'New Route Map' }}</h2>
                 <button @click="showForm = false" class="text-gray-400 hover:text-gray-600 text-sm">Cancel</button>
             </div>
             <form @submit.prevent="submit" class="space-y-4">
@@ -220,13 +220,13 @@ function deleteRouteMap(name) {
 
         <!-- Route Maps List -->
         <div class="space-y-3">
-            <div v-for="rm in routeMaps" :key="rm.name" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div v-for="rm in routeMaps" :key="rm.name" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-gray-50" @click="toggleExpand(rm.name)">
                     <div class="flex items-center gap-3">
                         <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{ 'rotate-90': expanded[rm.name] }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
-                        <span class="font-semibold text-gray-900">{{ rm.name }}</span>
+                        <span class="font-semibold text-gray-900 dark:text-gray-100">{{ rm.name }}</span>
                         <span class="text-xs text-gray-400">{{ rm.rules.length }} rule{{ rm.rules.length !== 1 ? 's' : '' }}</span>
                     </div>
                     <div class="flex items-center gap-2">
@@ -269,7 +269,7 @@ function deleteRouteMap(name) {
                 </div>
             </div>
 
-            <div v-if="!routeMaps.length" class="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400">
+            <div v-if="!routeMaps.length" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center text-gray-400">
                 No route maps configured.
             </div>
         </div>
