@@ -2,7 +2,7 @@
 # =============================================================================
 # Deploy VyOS UI to a VyOS router via podman
 # Usage: ./deploy.sh <vyos-host> [domain]
-# Example: ./deploy.sh 192.0.2.155 vyctl.example.com
+# Example: ./deploy.sh 192.0.2.55 vyctl.example.com
 # =============================================================================
 set -e
 
