@@ -1,5 +1,9 @@
 # VyCTL
 
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![VyOS](https://img.shields.io/badge/VyOS-1.4%2B-orange.svg)](https://vyos.io)
+[![Live demo](https://img.shields.io/badge/demo-vyctl.com-2563eb.svg)](https://vyctl.com)
+
 **A full-featured web UI and NOC for [VyOS](https://vyos.io) routers.**
 
 VyCTL talks to your routers over the native VyOS HTTP API. No agents, no config
@@ -78,7 +82,7 @@ composer dev   # serves app + queue + vite
 
 ## License
 
-[MIT](LICENSE) - Copyright (c) 2026 James Peru, Xcobean Systems Ltd.
+[Apache License 2.0](LICENSE) - Copyright (c) 2026 James Peru, Xcobean Systems Ltd.
 
 VyOS is a registered trademark of VyOS Inc. This project is not affiliated
 with or endorsed by VyOS Inc.
