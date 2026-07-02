@@ -1,59 +1,84 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# VyCTL
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**A full-featured web UI and NOC for [VyOS](https://vyos.io) routers.**
 
-## About Laravel
+VyCTL talks to your routers over the native VyOS HTTP API. No agents, no config
+templating layer, no database of record fighting your routers: the router's
+running config is the source of truth, VyCTL is the cockpit.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Born from a real migration: replacing end-of-life Sophos XG firewalls with VyOS
+on the same hardware, and needing a UI the whole team could operate.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Live demo: <https://vyctl.com> (demo credentials on the welcome page).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Features
 
-## Learning Laravel
+**Configure**
+- Interfaces (ethernet, VLANs, bridges, tunnels), DHCP, DNS, NTP, SSH and system services
+- Firewall rule management, groups, NAT (source/destination), policy routing
+- Static routing, BGP and OSPF (neighbors, route tables, live protocol state)
+- VPN (IPsec, WireGuard), PKI/certificate management
+- High availability (VRRP), config snapshots, diff, rollback and change requests
+- Bulk operations across nodes, web filtering, IPAM
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+**Observe**
+- Dashboard and customizable NOC wallboard (15+ widgets), network weathermap
+- Live interface counters, WAN link timeline and outage monitoring
+- Connection table, DPI application visibility (optional ntopng integration)
+- Logs, audit trail of every change, reports
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Operate**
+- Multi-node, multi-team with role-based access (owner / admin / operator / read-only)
+- Web terminal, diagnostic tools (ping, traceroute, packet capture)
+- Alerting with 13 notification channels (email, webhooks, chat, web push)
+- Public read-only demo mode, feedback module, REST API with granular token abilities
 
-## Laravel Sponsors
+## Stack
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Laravel 12 · Inertia.js v2 · Vue 3 · Tailwind CSS v4 · PostgreSQL (SQLite works for small setups)
 
-### Premium Partners
+## Quick start (Docker Compose)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+git clone https://github.com/jmsperu/vyos-ui.git vyctl && cd vyctl
+cp .env.example .env        # set APP_KEY (php artisan key:generate --show), DB_PASSWORD
+docker compose up -d --build
+```
 
-## Contributing
+The app listens on 80/443. First visit walks you through creating the admin
+account and adding your first node.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Enable the API on your VyOS router
 
-## Code of Conduct
+```text
+set service https api keys id vyctl key 'YOUR-LONG-RANDOM-KEY'
+set service https listen-address 0.0.0.0
+commit; save
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Then add the node in VyCTL with `https://<router-ip>` and that key. Use a
+dedicated key per node and restrict the listen address / firewall to the
+VyCTL host where possible.
 
-## Security Vulnerabilities
+## Local development
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install && npm install
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed
+composer dev   # serves app + queue + vite
+```
+
+## Security notes
+
+- Router credentials are stored encrypted at rest.
+- API tokens carry granular abilities (`nodes:read`, `alerts:write`, ...) enforced by middleware.
+- Rate limiting on webhooks, setup and public endpoints; CSP shipped in the nginx config.
+- Found a vulnerability? Please email security@xcobean.com rather than opening a public issue.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+[MIT](LICENSE) - Copyright (c) 2026 James Peru, Xcobean Systems Ltd.
+
+VyOS is a registered trademark of VyOS Inc. This project is not affiliated
+with or endorsed by VyOS Inc.

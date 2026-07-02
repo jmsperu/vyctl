@@ -217,7 +217,7 @@ class IpLookupController extends Controller
             if ($response->successful()) {
                 $data = $response->json();
 
-                // Parse ASN from org field (e.g., "AS64512 Xcobean Limited")
+                // Parse ASN from org field (e.g., "AS64512 Example Networks")
                 $asn = null;
                 $org = $data['org'] ?? null;
                 if ($org && preg_match('/^(AS\d+)\s+(.+)$/', $org, $m)) {

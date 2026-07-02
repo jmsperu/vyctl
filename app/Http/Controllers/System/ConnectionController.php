@@ -78,7 +78,7 @@ class ConnectionController extends Controller
      * VyOS format (table with columns):
      * Id          Original src           Original dst          Reply src             Reply dst              Protocol    State        Timeout    Mark    Zone
      * ----------  ---------------------  --------------------  --------------------  ---------------------  ----------  -----------  ---------  ------  ------
-     * 4016782633  172.17.4.2:38511       198.51.100.3:10051   198.51.100.3:10051   192.0.2.155:38511    tcp         TIME_WAIT    78         0
+     * 4016782633  172.17.4.2:38511       198.51.100.3:10051   198.51.100.3:10051   192.0.2.55:38511    tcp         TIME_WAIT    78         0
      */
     private function parseConntrackTable(string $raw): array
     {

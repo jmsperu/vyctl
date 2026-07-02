@@ -270,7 +270,7 @@ function parseBgpSummary(raw) {
     let localAs = '';
 
     for (const line of lines) {
-        // "BGP router identifier 198.51.100.225, local AS number 64512 ..."
+        // "BGP router identifier 192.0.2.1, local AS number 64512 ..."
         const asMatch = line.match(/local AS number (\d+)/i);
         if (asMatch) localAs = asMatch[1];
 

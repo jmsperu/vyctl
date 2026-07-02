@@ -86,7 +86,7 @@ class MonitorWanLinks extends Command
         $lines = explode("\n", trim($raw));
 
         foreach ($lines as $line) {
-            // Match lines like: "eth0    u/u   198.51.100.225/28  1500  ..."
+            // Match lines like: "eth0    u/u   192.0.2.1/28  1500  ..."
             // Or: "Interface  State  Address  ..."
             if (preg_match('/^(\S+)\s+(u\/u|u\/D|A\/D|u\/l)\s/', trim($line), $m)) {
                 $ifName = $m[1];

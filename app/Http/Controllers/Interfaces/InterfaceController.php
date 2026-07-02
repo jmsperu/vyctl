@@ -173,7 +173,7 @@ class InterfaceController extends Controller
      * Format:
      * Interface    IP Address        MAC                VRF        MTU  S/L    Description
      * eth0         -                 7c:5a:1c:57:8a:01  default   1500  u/u
-     * eth0.3600    192.0.2.155/31  7c:5a:1c:57:8a:01  default   1500  u/u
+     * eth0.3600    192.0.2.55/31  7c:5a:1c:57:8a:01  default   1500  u/u
      */
     protected function parseInterfaceList(string $output): array
     {

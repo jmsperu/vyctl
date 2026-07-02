@@ -44,8 +44,8 @@ function parseRoutes(text) {
             trimmed.startsWith('IPv4') || trimmed.startsWith('IPv6') ||
             /^\s/.test(line) && !line.match(/^\s+via /)) continue;
 
-        // Match route lines like: S>* 0.0.0.0/0 [1/0] via 192.0.2.154, eth0.3600, weight 1, 18:09:15
-        // Or: C>* 192.0.2.154/31 is directly connected, eth0.3600, weight 1, 18:09:15
+        // Match route lines like: S>* 0.0.0.0/0 [1/0] via 192.0.2.54, eth0.3600, weight 1, 18:09:15
+        // Or: C>* 192.0.2.54/31 is directly connected, eth0.3600, weight 1, 18:09:15
         const routeMatch = trimmed.match(/^([A-Z])\s*([>*\s]*)\s+(\S+)\s+(.*)/);
         if (!routeMatch) continue;
 

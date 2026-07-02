@@ -41,7 +41,7 @@ class ApplicationController extends Controller
                 $userApps = NdpiService::demoUserApplications();
                 $bandwidthTimeline = NdpiService::demoBandwidthTimeline();
                 $ntopngConnected = true;
-            } elseif ($node->host === config('services.ntopng.host') || $node->host === '198.51.100.5') {
+            } elseif ($node->host === config('services.ntopng.host')) {
                 // Only connect to ntopng for nodes at the same site
                 $ndpi = NdpiService::forNode($node);
                 $ntopngConnected = $ndpi->test();

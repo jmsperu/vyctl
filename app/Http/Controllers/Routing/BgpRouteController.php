@@ -133,7 +133,7 @@ class BgpRouteController extends Controller
     private function parseRouteLine(string $line, ?string $lastPrefix): ?array
     {
         // BGP table lines typically look like:
-        // *> 198.51.100.0/24 0.0.0.0                  0         32768 i
+        // *> 192.0.2.0/24 0.0.0.0                  0         32768 i
         // *>i10.0.0.0/8        192.168.1.1         0    100      0 65001 65002 i
         // *                    192.168.1.2         0    100      0 65001 65003 i
 
