@@ -44,7 +44,7 @@ Laravel 12 · Inertia.js v2 · Vue 3 · Tailwind CSS v4 · PostgreSQL (SQLite wo
 ## Quick start (Docker Compose)
 
 ```bash
-git clone https://github.com/jmsperu/vyos-ui.git vyctl && cd vyctl
+git clone https://github.com/jmsperu/vyctl.git vyctl && cd vyctl
 cp .env.example .env        # set APP_KEY (php artisan key:generate --show), DB_PASSWORD
 docker compose up -d --build
 ```
