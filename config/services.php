@@ -41,4 +41,11 @@ return [
         'vapid_subject' => env('VAPID_SUBJECT', 'mailto:admin@vyos-ui.local'),
     ],
 
+    'ntopng' => [
+        'host' => env('NTOPNG_HOST', '127.0.0.1'),
+        'port' => env('NTOPNG_PORT', 3000),
+        'username' => env('NTOPNG_USERNAME', 'admin'),
+        'password' => env('NTOPNG_PASSWORD', 'admin'),
+    ],
+
 ];

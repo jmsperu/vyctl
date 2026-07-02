@@ -109,6 +109,16 @@ C>* 203.0.113.0/24 is directly connected, eth0, 30d12h15m
 EOT;
     }
 
+    public static function storage(): string
+    {
+        return <<<'EOT'
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        20G  4.2G   15G  22% /
+tmpfs           2.0G     0  2.0G   0% /dev/shm
+tmpfs           2.0G  8.6M  2.0G   1% /run
+EOT;
+    }
+
     public static function conntrack(): string
     {
         return <<<'EOT'

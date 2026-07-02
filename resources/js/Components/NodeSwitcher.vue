@@ -10,7 +10,7 @@ const nodes = computed(() => page.props.nodes || []);
 const activeNode = computed(() => page.props.activeNode);
 
 function switchNode(nodeId) {
-    router.post(route('nodes.switch', nodeId), {}, {
+    router.get(route('nodes.switch.get', nodeId), {}, {
         preserveScroll: true,
         onSuccess: () => { open.value = false; },
     });

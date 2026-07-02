@@ -79,6 +79,7 @@ use App\Http\Controllers\ScheduledRebootController;
 use App\Http\Controllers\WebhookReceiverController;
 use App\Http\Controllers\WebhookEndpointController;
 use App\Http\Controllers\RemediationController;
+use App\Http\Controllers\SecurityDashboardController;
 use App\Http\Controllers\WallboardController;
 use App\Http\Controllers\IpamController;
 use App\Http\Controllers\Config\GitBackupController;
@@ -86,6 +87,16 @@ use App\Http\Controllers\Reports\SlaReportController;
 use App\Http\Controllers\Reports\BandwidthReportController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\OverviewDashboardController;
+use App\Http\Controllers\WebFiltering\WebFilteringController;
+use App\Http\Controllers\Applications\ApplicationController;
+use App\Http\Controllers\Network\BgpController as NetworkBgpController;
+use App\Http\Controllers\Network\FirewallController as NetworkFirewallController;
+use App\Http\Controllers\Network\NatController as NetworkNatController;
+use App\Http\Controllers\Network\VpnController as NetworkVpnController;
+use App\Http\Controllers\Directory\DirectoryController;
+use App\Http\Controllers\Directory\GroupPolicyController;
+use App\Http\Controllers\LogViewerController;
 use Illuminate\Support\Facades\Route;
 
 // Landing page — show to unauthenticated visitors at root
@@ -148,6 +159,14 @@ Route::middleware(['auth', 'verified', '2fa.required'])->group(function () {
     Route::get('dashboard/preferences', [DashboardController::class, 'preferences'])->name('dashboard.preferences');
     Route::put('dashboard/preferences', [DashboardController::class, 'updatePreferences'])->name('dashboard.preferences.update');
 
+    // Overview Dashboard (enhanced)
+    Route::get('overview', [OverviewDashboardController::class, 'index'])->name('overview');
+    Route::get('overview/system-health', [OverviewDashboardController::class, 'systemHealth'])->name('overview.system-health');
+    Route::get('overview/interface-status', [OverviewDashboardController::class, 'interfaceStatus'])->name('overview.interface-status');
+    Route::get('overview/bgp-status', [OverviewDashboardController::class, 'bgpStatus'])->name('overview.bgp-status');
+    Route::get('overview/active-connections', [OverviewDashboardController::class, 'activeConnections'])->name('overview.active-connections');
+    Route::get('overview/uptime-version', [OverviewDashboardController::class, 'uptimeVersion'])->name('overview.uptime-version');
+
     // Global Search
     Route::get('search', [GlobalSearchController::class, 'index'])->name('search');
     Route::get('search/query', [GlobalSearchController::class, 'search'])->name('search.query');
@@ -196,6 +215,7 @@ Route::middleware(['auth', 'verified', '2fa.required'])->group(function () {
 
     // Node switch (anyone can switch active node view)
     Route::post('nodes/{node}/switch', [NodeController::class, 'switchNode'])->name('nodes.switch');
+    Route::get('nodes/{node}/switch', [NodeController::class, 'switchNode'])->name('nodes.switch.get');
 
     // Setup / Bootstrap (GET)
     Route::get('setup', [SetupController::class, 'index'])->name('setup');
@@ -288,6 +308,19 @@ Route::middleware(['auth', 'verified', '2fa.required'])->group(function () {
     Route::get('vpn/ipsec/status', [IpsecController::class, 'status'])->name('vpn.ipsec.status');
     Route::get('vpn/openvpn', [OpenVpnController::class, 'index'])->name('vpn.openvpn');
 
+    // Network Management (GET)
+    Route::get('network/bgp', [NetworkBgpController::class, 'index'])->name('network.bgp');
+    Route::get('network/bgp/looking-glass', [NetworkBgpController::class, 'lookingGlass'])->name('network.bgp.looking-glass');
+    Route::get('network/bgp/peer-routes', [NetworkBgpController::class, 'peerRoutes'])->name('network.bgp.peer-routes');
+    Route::get('network/firewall', [NetworkFirewallController::class, 'index'])->name('network.firewall');
+    Route::get('network/firewall/stats', [NetworkFirewallController::class, 'stats'])->name('network.firewall.stats');
+    Route::get('network/firewall/conntrack', [NetworkFirewallController::class, 'conntrack'])->name('network.firewall.conntrack');
+    Route::get('network/nat', [NetworkNatController::class, 'index'])->name('network.nat');
+    Route::get('network/nat/stats', [NetworkNatController::class, 'stats'])->name('network.nat.stats');
+    Route::get('network/vpn', [NetworkVpnController::class, 'index'])->name('network.vpn');
+    Route::get('network/vpn/wireguard-status', [NetworkVpnController::class, 'wireguardStatus'])->name('network.vpn.wireguard-status');
+    Route::get('network/vpn/ipsec-status', [NetworkVpnController::class, 'ipsecStatus'])->name('network.vpn.ipsec-status');
+
     // Config Management (GET)
     Route::get('config/history', [ConfigManagerController::class, 'history'])->name('config.history');
     Route::get('config/history/{revision}', [ConfigManagerController::class, 'showRevision'])->name('config.history.show');
@@ -370,6 +403,19 @@ Route::middleware(['auth', 'verified', '2fa.required'])->group(function () {
     Route::get('reports/bandwidth/generate', [BandwidthReportController::class, 'generate'])->name('reports.bandwidth.generate');
     Route::get('reports/bandwidth/export', [BandwidthReportController::class, 'export'])->name('reports.bandwidth.export');
 
+    // Web Filtering (GET)
+    Route::get('web-filtering/dashboard', [WebFilteringController::class, 'dashboard'])->name('web-filtering.dashboard');
+    Route::get('web-filtering/dashboard/stats', [WebFilteringController::class, 'dashboardStats'])->name('web-filtering.dashboard.stats');
+    Route::get('web-filtering/categories', [WebFilteringController::class, 'categories'])->name('web-filtering.categories');
+    Route::get('web-filtering/categories/data', [WebFilteringController::class, 'categoriesData'])->name('web-filtering.categories.data');
+    Route::get('web-filtering/logs', [WebFilteringController::class, 'logs'])->name('web-filtering.logs');
+    Route::get('web-filtering/logs/data', [WebFilteringController::class, 'logsData'])->name('web-filtering.logs.data');
+
+    // Application Control (GET)
+    Route::get('applications', [ApplicationController::class, 'index'])->name('applications.dashboard');
+    Route::get('applications/refresh', [ApplicationController::class, 'refresh'])->name('applications.refresh');
+    Route::get('applications/policies', [ApplicationController::class, 'policies'])->name('applications.policies');
+
     // Git Backup (GET)
     Route::get('config/git-backup', [GitBackupController::class, 'index'])->name('config.git-backup');
     Route::get('config/git-backup/history', [GitBackupController::class, 'history'])->name('config.git-backup.history');
@@ -377,6 +423,12 @@ Route::middleware(['auth', 'verified', '2fa.required'])->group(function () {
     // Alerting (GET)
     Route::get('alerting', [AlertController::class, 'index'])->name('alerting');
     Route::get('alerting/history', [AlertController::class, 'history'])->name('alerting.history');
+
+    // Security Dashboard
+    Route::get('security', [SecurityDashboardController::class, 'index'])->name('security');
+    Route::get('security/refresh-suricata', [SecurityDashboardController::class, 'refreshSuricata'])->name('security.refresh-suricata');
+    Route::get('security/refresh-crowdsec', [SecurityDashboardController::class, 'refreshCrowdsec'])->name('security.refresh-crowdsec');
+    Route::get('security/widget', [SecurityDashboardController::class, 'widget'])->name('security.widget');
 
     // Scheduled Reboots (GET)
     Route::get('scheduled-reboots', [ScheduledRebootController::class, 'index'])->name('scheduled-reboots.index');
@@ -388,6 +440,19 @@ Route::middleware(['auth', 'verified', '2fa.required'])->group(function () {
     // Auto-Remediation (GET)
     Route::get('remediation', [RemediationController::class, 'index'])->name('remediation');
     Route::get('remediation/logs', [RemediationController::class, 'logs'])->name('remediation.logs');
+
+    // Directory Services (AD/LDAP)
+    Route::get('directory', [DirectoryController::class, 'index'])->name('directory.index');
+    Route::get('directory/users', [DirectoryController::class, 'users'])->name('directory.users');
+    Route::get('directory/users/fetch', [DirectoryController::class, 'fetchUsers'])->name('directory.fetch-users');
+    Route::get('directory/groups', [DirectoryController::class, 'groups'])->name('directory.groups');
+    Route::get('directory/policies', [GroupPolicyController::class, 'index'])->name('directory.policies');
+
+    // Unified Log Viewer
+    Route::get('logs', [LogViewerController::class, 'index'])->name('logs.index');
+    Route::get('logs/data', [LogViewerController::class, 'logs'])->name('logs.data');
+    Route::get('logs/stats', [LogViewerController::class, 'stats'])->name('logs.stats');
+    Route::get('logs/export', [LogViewerController::class, 'export'])->name('logs.export');
 
     // Maintenance Windows
     Route::get('maintenance-windows', [MaintenanceWindowController::class, 'index'])->name('maintenance-windows.index');
@@ -652,5 +717,27 @@ Route::middleware(['auth', 'verified', '2fa.required'])->group(function () {
         Route::post('remediation', [RemediationController::class, 'store'])->name('remediation.store');
         Route::put('remediation/{id}', [RemediationController::class, 'update'])->name('remediation.update');
         Route::delete('remediation/{id}', [RemediationController::class, 'destroy'])->name('remediation.destroy');
+
+        // Application Policies (write)
+        Route::post('applications/policies', [ApplicationController::class, 'storePolicy'])->name('applications.policies.store');
+        Route::put('applications/policies/{id}', [ApplicationController::class, 'updatePolicy'])->name('applications.policies.update');
+        Route::delete('applications/policies/{id}', [ApplicationController::class, 'destroyPolicy'])->name('applications.policies.destroy');
+        Route::post('applications/policies/{id}/toggle', [ApplicationController::class, 'togglePolicy'])->name('applications.policies.toggle');
+
+        // Directory Services (write)
+        Route::post('directory', [DirectoryController::class, 'store'])->name('directory.store');
+        Route::put('directory/{server}', [DirectoryController::class, 'update'])->name('directory.update');
+        Route::delete('directory/{server}', [DirectoryController::class, 'destroy'])->name('directory.destroy');
+        Route::post('directory/{server}/test', [DirectoryController::class, 'testConnection'])->name('directory.test');
+        Route::post('directory/{server}/sync', [DirectoryController::class, 'sync'])->name('directory.sync');
+
+        // Group Policies (write)
+        Route::post('directory/policies', [GroupPolicyController::class, 'store'])->name('directory.policies.store');
+        Route::put('directory/policies/{policy}', [GroupPolicyController::class, 'update'])->name('directory.policies.update');
+        Route::delete('directory/policies/{policy}', [GroupPolicyController::class, 'destroy'])->name('directory.policies.destroy');
+        Route::post('directory/policies/{policy}/toggle', [GroupPolicyController::class, 'toggle'])->name('directory.policies.toggle');
+
+        // Unified Log Viewer (write)
+        Route::post('logs/collect', [LogViewerController::class, 'collect'])->name('logs.collect');
     });
 });

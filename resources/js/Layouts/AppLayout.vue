@@ -48,6 +48,7 @@ const navSections = [
         title: 'Overview',
         items: [
             { name: 'Dashboard', route: 'dashboard', icon: 'grid', tourId: 'dashboard' },
+            { name: 'Overview', route: 'overview', icon: 'grid' },
             { name: 'NOC Overview', route: 'noc', icon: 'grid', tourId: 'noc' },
             { name: 'Wallboard', route: 'wallboard', icon: 'grid' },
             { name: 'Network Map', route: 'network-map', icon: 'network' },
@@ -68,11 +69,28 @@ const navSections = [
         ],
     },
     {
+        title: 'Network Mgmt',
+        items: [
+            { name: 'BGP', route: 'network.bgp', icon: 'route' },
+            { name: 'Firewall', route: 'network.firewall', icon: 'shield' },
+            { name: 'NAT', route: 'network.nat', icon: 'arrow-right-left' },
+            { name: 'VPN', route: 'network.vpn', icon: 'lock' },
+        ],
+    },
+    {
         title: 'Firewall & NAT',
         items: [
             { name: 'Firewall', route: 'firewall.index', icon: 'shield' },
             { name: 'NAT', route: 'nat.source', icon: 'arrow-right-left' },
             { name: 'Live Log', route: 'firewall.live-log', icon: 'scroll-text' },
+        ],
+    },
+    {
+        title: 'Web Filtering',
+        items: [
+            { name: 'Proxy Dashboard', route: 'web-filtering.dashboard', icon: 'shield' },
+            { name: 'URL Categories', route: 'web-filtering.categories', icon: 'filter' },
+            { name: 'Filtering Logs', route: 'web-filtering.logs', icon: 'scroll-text' },
         ],
     },
     {
@@ -114,10 +132,28 @@ const navSections = [
         ],
     },
     {
+        title: 'Application Control',
+        items: [
+            { name: 'App Dashboard', route: 'applications.dashboard', icon: 'activity' },
+            { name: 'App Policies', route: 'applications.policies', icon: 'shield' },
+        ],
+    },
+    {
+        title: 'Directory',
+        items: [
+            { name: 'Directory Dashboard', route: 'directory.index', icon: 'users' },
+            { name: 'AD/LDAP Users', route: 'directory.users', icon: 'users' },
+            { name: 'AD/LDAP Groups', route: 'directory.groups', icon: 'users' },
+            { name: 'Group Policies', route: 'directory.policies', icon: 'shield' },
+        ],
+    },
+    {
         title: 'Monitoring',
         items: [
+            { name: 'Security', route: 'security', icon: 'shield' },
             { name: 'Alerting', route: 'alerting', icon: 'bell', tourId: 'alerting' },
             { name: 'WAN Timeline', route: 'wan-timeline', icon: 'activity' },
+            { name: 'Unified Logs', route: 'logs.index', icon: 'scroll-text' },
             { name: 'Syslog', route: 'system.syslog', icon: 'scroll-text' },
             { name: 'Syslog Aggregator', route: 'system.syslog-aggregator', icon: 'scroll-text' },
             { name: 'Logs', route: 'system.logs', icon: 'scroll-text' },
@@ -175,7 +211,7 @@ const navSections = [
 ];
 
 function switchNode(nodeId) {
-    router.post(route('nodes.switch', nodeId), {}, {
+    router.get(route('nodes.switch.get', nodeId), {}, {
         preserveScroll: true,
         onSuccess: () => { showNodeMenu.value = false; },
     });

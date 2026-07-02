@@ -49,6 +49,7 @@ class DemoVyosClient extends VyosClient
             str_contains($key, 'uptime') => DemoDataService::uptime(),
             str_contains($key, 'memory') => DemoDataService::memory(),
             str_contains($key, 'cpu') => DemoDataService::cpu(),
+            str_contains($key, 'storage') => DemoDataService::storage(),
             $key === 'interfaces' => DemoDataService::interfaces(),
             str_contains($key, 'route') => DemoDataService::routes(),
             str_contains($key, 'conntrack') => DemoDataService::conntrack(),

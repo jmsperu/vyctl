@@ -98,6 +98,21 @@ class Node extends Model
         return $this->hasMany(AggregatedLog::class);
     }
 
+    public function webProxyLogs(): HasMany
+    {
+        return $this->hasMany(WebProxyLog::class);
+    }
+
+    public function applicationTraffic(): HasMany
+    {
+        return $this->hasMany(ApplicationTraffic::class);
+    }
+
+    public function applicationPolicies(): HasMany
+    {
+        return $this->hasMany(ApplicationPolicy::class);
+    }
+
     public static function getDefault(): ?self
     {
         return static::where('is_default', true)->first() ?? static::first();

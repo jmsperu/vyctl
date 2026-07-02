@@ -47,9 +47,15 @@ class LoginController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        // Redirect to user's subdomain
-        if ($user->slug && !$user->isAdmin()) {
-            return redirect()->intended($user->getSubdomainUrl() . '/dashboard');
+        // Set active team
+        $team = $user->currentTeam();
+        if ($team) {
+            session(['active_team_id' => $team->id]);
+        }
+
+        // Redirect to team's subdomain
+        if ($team && !$user->isAdmin()) {
+            return redirect()->intended($team->getSubdomainUrl() . '/dashboard');
         }
 
         return redirect()->intended(route('dashboard'));

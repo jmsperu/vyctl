@@ -26,7 +26,6 @@ services:
       - SSL_EMAIL=${SSL_EMAIL:-}
       - APP_NAME=VyOS-UI
       - APP_ENV=production
-      - APP_KEY=${APP_KEY:-}
       - APP_DEBUG=false
       - APP_URL=${APP_URL:-https://localhost}
       - TERMINAL_WS_PORT=8090

@@ -1025,7 +1025,7 @@ function takeBackup() {
                     </div>
                     <h2 class="font-semibold text-gray-900 dark:text-gray-100">Config Status</h2>
                 </div>
-                <Link :href="route('config.index')" class="text-xs font-medium text-blue-600 hover:text-blue-800">
+                <Link :href="route('config.editor')" class="text-xs font-medium text-blue-600 hover:text-blue-800">
                     Manage Config
                 </Link>
             </div>
