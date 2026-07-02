@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title inertia>VyCTL — VyOS Router Management</title>
-    <meta name="description" content="VyCTL is a modern web UI for managing VyOS routers. Dashboard, firewall, BGP, VPN, NOC monitoring, alerting, and more — all from your browser.">
+    <title inertia>VyCTL: Open-source Web UI for VyOS Routers</title>
+    <meta name="description" content="VyCTL is a modern web UI for managing VyOS routers. Dashboard, firewall, BGP, VPN, NOC monitoring, alerting, and more, all from your browser.">
     <meta name="keywords" content="VyOS, router management, network management, firewall, BGP, OSPF, WireGuard, IPsec, NOC, VyCTL">
     <meta name="author" content="VyCTL">
     <meta name="robots" content="index, follow">
@@ -15,7 +15,7 @@
     <!-- Open Graph / WhatsApp / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ config('app.url') }}">
-    <meta property="og:title" content="VyCTL — Modern Web UI for VyOS Routers">
+    <meta property="og:title" content="VyCTL: Open-source Web UI for VyOS Routers">
     <meta property="og:description" content="Manage your VyOS routers from a modern web interface. Real-time dashboard, firewall editor, BGP/OSPF config, VPN tunnels, NOC monitoring, alerting, web terminal, and 80+ features.">
     <meta property="og:image" content="{{ config('app.url') }}/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="VyCTL — Modern Web UI for VyOS Routers">
+    <meta name="twitter:title" content="VyCTL: Open-source Web UI for VyOS Routers">
     <meta name="twitter:description" content="Manage VyOS routers from your browser. Dashboard, firewall, BGP, VPN, NOC, alerting, web terminal, and more.">
     <meta name="twitter:image" content="{{ config('app.url') }}/og-image.png">
 
