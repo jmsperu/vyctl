@@ -10,6 +10,9 @@ All notable changes to VyCTL are listed here. Versions follow [Semantic Versioni
 - `GET /api/v1/alerts` caps `limit` at 500.
 - API error responses no longer echo router exception text; details go to the server log.
 - Alerting page follows team access too: users only see, acknowledge and resolve alerts for their teams' nodes, and only change rules for those nodes. Rules for all nodes (global rules) can only be created or changed by admins.
+- Scheduled reboots follow team access: users can only schedule, see and cancel reboots for their own teams' nodes.
+- Maintenance windows follow team access, read-only users can no longer create or delete them, and only admins can create or remove a window for all nodes (which silences alerts for everyone).
+- The alerting page no longer sends notification channel settings (webhook URLs, tokens, passwords) to the browser.
 
 ### Added
 

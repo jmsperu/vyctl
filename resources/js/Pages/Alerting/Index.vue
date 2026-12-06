@@ -1063,7 +1063,8 @@ async function cancelReboot(r) {
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Node</label>
                                 <select v-model="maintenanceForm.node_id" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary-500 focus:border-transparent">
-                                    <option :value="null">All Nodes</option>
+                                    <option v-if="isAdmin" :value="null">All Nodes</option>
+                                    <option v-else :value="null" disabled>Choose a node</option>
                                     <option v-for="node in props.nodes" :key="node.id" :value="node.id">{{ node.name }}</option>
                                 </select>
                             </div>

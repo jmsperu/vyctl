@@ -18,7 +18,8 @@ class AlertController extends Controller
 {
     public function index()
     {
-        $channels = NotificationChannel::orderBy('name')->get();
+        // Channel settings hold webhook URLs, tokens and passwords; never send them to the browser.
+        $channels = NotificationChannel::orderBy('name')->get()->makeHidden('config');
         $rules = $this->scopedRules()->with('node')->orderBy('name')->get();
         $history = $this->scopedHistory()
             ->orderByDesc('created_at')
