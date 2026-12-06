@@ -73,6 +73,10 @@ php artisan migrate --seed
 composer dev   # serves app + queue + vite
 ```
 
+## REST API
+
+VyCTL has a token-authenticated REST API for scripts and monitoring tools. See [docs/API.md](docs/API.md).
+
 ## Security notes
 
 - Router credentials are stored encrypted at rest.

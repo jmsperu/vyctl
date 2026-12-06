@@ -4,6 +4,7 @@ All notable changes to VyCTL are listed here. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+- REST API reference in `docs/API.md`.
 - Social preview card and `og-image.png` for link previews.
 - Welcome page footer: GitHub link, Apache-2.0 note and VyOS trademark disclaimer.
 - Clearer page title for search engines.
