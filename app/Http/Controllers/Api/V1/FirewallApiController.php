@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\V1\Concerns\ScopesToTokenOwner;
 use App\Http\Controllers\Concerns\InteractsWithVyos;
+use App\Http\Controllers\Controller;
 use App\Models\Node;
 use Illuminate\Http\JsonResponse;
 
 class FirewallApiController extends Controller
 {
-    use InteractsWithVyos;
+    use InteractsWithVyos, ScopesToTokenOwner;
 
     public function index(Node $node): JsonResponse
     {
+        $this->authorizeNode($node);
+
         try {
             $client = $node->makeClient(10);
 
@@ -36,9 +39,7 @@ class FirewallApiController extends Controller
 
             return response()->json(['data' => $data]);
         } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'Failed to fetch firewall data: ' . $e->getMessage(),
-            ], 502);
+            return $this->routerError('fetch firewall data', $node, $e);
         }
     }
 }

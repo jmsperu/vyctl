@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\V1\Concerns\ScopesToTokenOwner;
 use App\Http\Controllers\Concerns\InteractsWithVyos;
+use App\Http\Controllers\Controller;
 use App\Models\Node;
-use App\Services\Vyos\VyosClient;
 use Illuminate\Http\JsonResponse;
 
 class SystemApiController extends Controller
 {
-    use InteractsWithVyos;
+    use InteractsWithVyos, ScopesToTokenOwner;
 
     public function info(Node $node): JsonResponse
     {
+        $this->authorizeNode($node);
+
         try {
             $client = $node->makeClient(10);
 
@@ -53,37 +55,37 @@ class SystemApiController extends Controller
 
             return response()->json(['data' => $data]);
         } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'Failed to connect to node: ' . $e->getMessage(),
-            ], 502);
+            return $this->routerError('connect to node', $node, $e);
         }
     }
 
     public function routes(Node $node): JsonResponse
     {
+        $this->authorizeNode($node);
+
         try {
             $client = $node->makeClient(10);
 
             $result = $client->show(['ip', 'route']);
+
             return response()->json(['data' => $result['data'] ?? '']);
         } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'Failed to fetch routes: ' . $e->getMessage(),
-            ], 502);
+            return $this->routerError('fetch routes', $node, $e);
         }
     }
 
     public function connections(Node $node): JsonResponse
     {
+        $this->authorizeNode($node);
+
         try {
             $client = $node->makeClient(10);
 
             $result = $client->show(['conntrack', 'table', 'ipv4']);
+
             return response()->json(['data' => $result['data'] ?? '']);
         } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'Failed to fetch connections: ' . $e->getMessage(),
-            ], 502);
+            return $this->routerError('fetch connections', $node, $e);
         }
     }
 }

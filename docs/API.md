@@ -44,6 +44,11 @@ Over the limit, the API returns `429 Too Many Requests`.
 
 `{node}` is the numeric node ID from `GET /nodes`.
 
+A token sees what its owner sees in the web UI: admins see every node, other
+users see only the nodes of their teams. Alerts follow their node. A node or
+alert outside the token owner's teams returns `404`, the same as one that does
+not exist.
+
 | Method | Path | Ability | Returns |
 |---|---|---|---|
 | GET | `/nodes` | `nodes:read` | All nodes: `id`, `name`, `host`, `port`, `location`, `version`, `last_seen_at` |
@@ -54,7 +59,7 @@ Over the limit, the API returns `429 Too Many Requests`.
 | GET | `/nodes/{node}/routes` | `system:read` | Raw `show ip route` output |
 | GET | `/nodes/{node}/connections` | `system:read` | Raw IPv4 conntrack table |
 | GET | `/nodes/{node}/firewall` | `firewall:read` | Firewall `config` (JSON) and `statistics` (text) |
-| GET | `/alerts` | `alerts:read` | Latest alerts, newest first. Query `limit` (default 100) |
+| GET | `/alerts` | `alerts:read` | Latest alerts, newest first. Query `limit` (default 100, max 500) |
 | GET | `/alerts/active` | `alerts:read` | Unresolved alerts |
 | POST | `/alerts/{id}/acknowledge` | `alerts:write` | Marks the alert acknowledged by the token's user |
 
@@ -93,7 +98,8 @@ Success:
 ```
 
 If the router cannot be reached, `status` still returns `200` with
-`"online": false` and the reason in `error`.
+`"online": false` and `"error": "Router did not respond"`. The full reason is
+written to the VyCTL server log, not returned to the caller.
 
 ### Errors
 
@@ -102,9 +108,9 @@ If the router cannot be reached, `status` still returns `200` with
 | 401 | `{"error": "API token required"}` | No bearer token sent |
 | 401 | `{"error": "Invalid or expired token"}` | Unknown, revoked or expired token |
 | 403 | `{"error": "Token lacks required ability: <ability>"}` | Token does not have the ability for this endpoint |
-| 404 | | Node or alert ID does not exist |
+| 404 | | Node or alert ID does not exist, or belongs to another team |
 | 429 | | Rate limit reached |
-| 502 | `{"error": "Failed to ...: <reason>"}` | VyCTL could not read from the router |
+| 502 | `{"error": "Failed to ...: router did not respond"}` | VyCTL could not read from the router (details in the server log) |
 
 ## Example
 

@@ -2,24 +2,28 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\V1\Concerns\ScopesToTokenOwner;
 use App\Http\Controllers\Concerns\InteractsWithVyos;
+use App\Http\Controllers\Controller;
 use App\Models\Node;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class NodeApiController extends Controller
 {
-    use InteractsWithVyos;
+    use InteractsWithVyos, ScopesToTokenOwner;
 
     public function index(): JsonResponse
     {
         return response()->json([
-            'data' => Node::select('id', 'name', 'host', 'port', 'location', 'version', 'last_seen_at')->get(),
+            'data' => $this->accessibleNodes()->select('id', 'name', 'host', 'port', 'location', 'version', 'last_seen_at')->get(),
         ]);
     }
 
     public function show(Node $node): JsonResponse
     {
+        $this->authorizeNode($node);
+
         return response()->json([
             'data' => $node->only('id', 'name', 'host', 'port', 'location', 'latitude', 'longitude', 'version', 'last_seen_at'),
         ]);
@@ -27,6 +31,8 @@ class NodeApiController extends Controller
 
     public function status(Node $node): JsonResponse
     {
+        $this->authorizeNode($node);
+
         $status = [
             'id' => $node->id,
             'name' => $node->name,
@@ -112,7 +118,8 @@ class NodeApiController extends Controller
             }
         } catch (\Exception $e) {
             $status['online'] = false;
-            $status['error'] = $e->getMessage();
+            $status['error'] = 'Router did not respond';
+            Log::warning('API: node status failed', ['node_id' => $node->getKey(), 'error' => $e->getMessage()]);
         }
 
         return response()->json(['data' => $status]);
@@ -130,6 +137,7 @@ class NodeApiController extends Controller
         if (preg_match('/15\s+minutes?:\s+([\d.]+)%/', $output, $m)) {
             $load15 = (float) $m[1];
         }
+
         return ['percent' => $load1, 'load1' => $load1, 'load5' => $load5, 'load15' => $load15];
     }
 
@@ -137,7 +145,7 @@ class NodeApiController extends Controller
     {
         $values = [];
         foreach (['Total', 'Used', 'Free', 'Buffers', 'Cached'] as $key) {
-            if (preg_match('/' . $key . ':\s+([\d.]+)\s*(GB|MB|KB|B)?/i', $output, $m)) {
+            if (preg_match('/'.$key.':\s+([\d.]+)\s*(GB|MB|KB|B)?/i', $output, $m)) {
                 $val = (float) $m[1];
                 $unit = strtoupper($m[2] ?? 'KB');
                 $values[strtolower($key)] = match ($unit) {
@@ -148,12 +156,13 @@ class NodeApiController extends Controller
                 };
             }
         }
-        if (empty($values) || !isset($values['total'])) {
+        if (empty($values) || ! isset($values['total'])) {
             return ['error' => 'Could not parse memory output'];
         }
         $total = $values['total'];
         $used = $values['used'] ?? 0;
         $percent = $total > 0 ? round(($used / $total) * 100, 1) : 0;
+
         return [
             'total' => round($total),
             'used' => round($used),
@@ -169,6 +178,7 @@ class NodeApiController extends Controller
         if (preg_match('/^\*(\S+)/m', $raw, $m)) {
             $server = $m[1];
         }
+
         return ['synced' => $synced, 'server' => $server];
     }
 
@@ -177,6 +187,7 @@ class NodeApiController extends Controller
         if (preg_match('/Version:\s+VyOS\s+(\S+)/i', $raw, $m)) {
             return $m[1];
         }
+
         return '';
     }
 
@@ -200,6 +211,7 @@ class NodeApiController extends Controller
         if (count($neighbors) === 0) {
             return null;
         }
+
         return [
             'localAs' => $localAs,
             'established' => count(array_filter($neighbors, fn ($n) => $n['established'])),
