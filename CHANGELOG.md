@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to VyCTL are listed here. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+- Social preview card and `og-image.png` for link previews.
+- Welcome page footer: GitHub link, Apache-2.0 note and VyOS trademark disclaimer.
+- Clearer page title for search engines.
+- Clone URL points at the renamed `vyctl` repository.
+- Added `SECURITY.md`, `CONTRIBUTING.md` and this changelog.
+
+## [1.0.0] - 2026-07-02
+
+First open-source release, under the Apache License 2.0.
+
+- Web UI for VyOS routers: firewall, NAT, static routing, BGP, OSPF, services, VPN, PKI, high availability
+  and configuration management.
+- Teams and multi-tenancy, with per-team access to routers.
+- Read-only demo mode with a demo user and a simulated VyOS client.
+- Config-driven ntopng integration.
+- Router credentials encrypted at rest, API tokens with granular abilities, rate limiting, CSP in the nginx
+  config.
+- Docker and deploy-script install; examples use documentation IP ranges.
+
+[Unreleased]: https://github.com/jmsperu/vyctl/compare/v1.0.0...main
+[1.0.0]: https://github.com/jmsperu/vyctl/releases/tag/v1.0.0
