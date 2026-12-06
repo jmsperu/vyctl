@@ -9,6 +9,7 @@ All notable changes to VyCTL are listed here. Versions follow [Semantic Versioni
 - REST API now follows team access: tokens only see and acknowledge their own teams' nodes and alerts (admins still see all). Before this, any valid token could read every node and acknowledge any alert.
 - `GET /api/v1/alerts` caps `limit` at 500.
 - API error responses no longer echo router exception text; details go to the server log.
+- Alerting page follows team access too: users only see, acknowledge and resolve alerts for their teams' nodes, and only change rules for those nodes. Rules for all nodes (global rules) can only be created or changed by admins.
 
 ### Added
 
