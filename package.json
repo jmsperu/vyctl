@@ -29,7 +29,7 @@
         "chart.js": "^4.5.1",
         "jsonwebtoken": "^9.0.3",
         "leaflet": "^1.9.4",
-        "ssh2": "^1.17.0",
+        "ssh2": "^2.0.0",
         "vis-data": "^7.1.9",
         "vis-network": "^9.1.9",
         "vue": "^3.5.30",
