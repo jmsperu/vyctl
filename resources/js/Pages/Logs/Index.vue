@@ -453,7 +453,7 @@ onUnmounted(() => {
                         </tr>
 
                         <!-- Expanded detail row -->
-                        <tr v-if="expandedRow" v-for="log in logs.filter(l => l.id === expandedRow)" :key="'detail-' + log.id" class="bg-gray-50 dark:bg-gray-900">
+                        <tr v-for="log in logs.filter(l => expandedRow && l.id === expandedRow)" :key="'detail-' + log.id" class="bg-gray-50 dark:bg-gray-900">
                             <td colspan="7" class="px-3 py-3">
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                                     <div>

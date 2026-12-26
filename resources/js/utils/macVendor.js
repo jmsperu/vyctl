@@ -367,13 +367,13 @@ export function getVendorCategory(vendor) {
  * Look up the vendor for a given MAC address using the first 3 octets (OUI).
  * Also handles Docker prefix (02:42:xx).
  * @param {string} mac - MAC address in any common format (colon, dash, or dot separated)
- * @returns {string} Vendor name or "Unknown"
+ * @returns {string|null} Vendor name, "Unknown" for empty or too-short input, or null when the OUI is not known
  */
 export function lookupVendor(mac) {
     if (!mac || typeof mac !== 'string') return 'Unknown';
 
     // Normalize: remove all separators, lowercase
-    const cleaned = mac.toLowerCase().replace(/[:\-\.]/g, '');
+    const cleaned = mac.toLowerCase().replace(/[:.-]/g, '');
 
     if (cleaned.length < 6) return 'Unknown';
 

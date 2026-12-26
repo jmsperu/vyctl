@@ -8,10 +8,13 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * The public welcome page renders. Vite is stubbed so the test does not
+     * depend on a prior `npm run build`.
      */
     public function test_the_application_returns_a_successful_response(): void
     {
+        $this->withoutVite();
+
         $response = $this->get('/');
 
         $response->assertStatus(200);

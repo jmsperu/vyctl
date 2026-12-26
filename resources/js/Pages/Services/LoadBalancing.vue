@@ -14,7 +14,7 @@ const props = defineProps({
 const editing = ref(false);
 
 // Global options
-const stickyInbound = ref(!!props.wanConfig?.['sticky-connections']?.inbound !== undefined && props.wanConfig?.['sticky-connections']?.inbound !== null && Object.keys(props.wanConfig?.['sticky-connections'] || {}).includes('inbound'));
+const stickyInbound = ref(props.wanConfig?.['sticky-connections']?.inbound !== null && Object.keys(props.wanConfig?.['sticky-connections'] || {}).includes('inbound'));
 const disableSourceNat = ref(props.wanConfig?.['disable-source-nat'] !== undefined && props.wanConfig?.['disable-source-nat'] !== null);
 const enableLocalTraffic = ref(props.wanConfig?.['enable-local-traffic'] !== undefined && props.wanConfig?.['enable-local-traffic'] !== null);
 const flushConnections = ref(props.wanConfig?.['flush-connections'] !== undefined && props.wanConfig?.['flush-connections'] !== null);

@@ -6,6 +6,12 @@ All notable changes to VyCTL are listed here. Versions follow [Semantic Versioni
 
 ### Security
 
+- Updated PHP and JavaScript dependencies to versions with no known vulnerabilities (`composer audit` and
+  `npm audit` are clean), including laravel/framework 12.78, phpseclib 3.0.60, guzzlehttp/guzzle 7.19,
+  league/commonmark 2.11, symfony 7.4.27, vite, axios and ws. None of these advisories had been reported
+  against VyCTL itself.
+- Security reports now go to cert@cert.ke and info@xcobean.co.ke, or through GitHub private vulnerability
+  reporting. `SECURITY.md` sets response and fix targets.
 - REST API now follows team access: tokens only see and acknowledge their own teams' nodes and alerts (admins still see all). Before this, any valid token could read every node and acknowledge any alert.
 - `GET /api/v1/alerts` caps `limit` at 500.
 - API error responses no longer echo router exception text; details go to the server log.
@@ -16,12 +22,23 @@ All notable changes to VyCTL are listed here. Versions follow [Semantic Versioni
 
 ### Added
 
+- Continuous integration on self-hosted runners: PHP and JavaScript tests, Larastan (PHPStan), ESLint, Pint on
+  changed files, `composer audit`, `npm audit` and the production build.
+- Dependabot configuration for Composer, npm and GitHub Actions updates.
+- JavaScript unit tests (`npm test`) and an ESLint configuration (`npm run lint`).
+- `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), and a test policy and coding standards in
+  `CONTRIBUTING.md`.
 - REST API reference in `docs/API.md`.
 - Social preview card and `og-image.png` for link previews.
 - Welcome page footer: GitHub link, Apache-2.0 note and VyOS trademark disclaimer.
 - Clearer page title for search engines.
 - Clone URL points at the renamed `vyctl` repository.
 - Added `SECURITY.md`, `CONTRIBUTING.md` and this changelog.
+
+### Fixed
+
+- LLDP and WAN load balancing pages: removed always-true conditions when reading the current settings
+  (same result, clearer code).
 
 ## [1.0.0] - 2026-07-02
 
