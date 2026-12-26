@@ -6,7 +6,7 @@ Please do not report security problems in public GitHub issues, discussions or p
 
 Report privately in either of these ways:
 
-- **Email** both **cert@cert.ke** and **info@xcobean.co.ke** (Xcobean Systems Limited, the project owner).
+- **Email** info@xcobean.co.ke (Xcobean Systems Limited, the project owner).
 - **GitHub private vulnerability reporting**: open the repository's
   [Security tab](https://github.com/jmsperu/vyctl/security) and choose "Report a vulnerability".
 

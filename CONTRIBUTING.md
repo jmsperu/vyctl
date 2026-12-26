@@ -14,7 +14,7 @@ Open a [GitHub issue](https://github.com/jmsperu/vyctl/issues) with:
 We aim to reply to new issues within 7 days.
 
 **Security problems must not go in public issues.** Follow [SECURITY.md](SECURITY.md) instead
-(email cert@cert.ke and info@xcobean.co.ke, or use GitHub private vulnerability reporting).
+(email info@xcobean.co.ke, or use GitHub private vulnerability reporting).
 
 ## Suggesting a feature
 
@@ -23,7 +23,7 @@ Questions and ideas can also go in [GitHub Discussions](https://github.com/jmspe
 
 ## Setting up
 
-You need PHP 8.2 or newer (8.4 recommended) with the `pdo_sqlite` extension, Composer 2 and Node.js 20 or
+You need PHP 8.4 or newer with the `pdo_sqlite` extension, Composer 2 and Node.js 20 or
 newer.
 
 ```bash

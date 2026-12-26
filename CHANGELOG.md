@@ -10,7 +10,7 @@ All notable changes to VyCTL are listed here. Versions follow [Semantic Versioni
   `npm audit` are clean), including laravel/framework 12.78, phpseclib 3.0.60, guzzlehttp/guzzle 7.19,
   league/commonmark 2.11, symfony 7.4.27, vite, axios and ws. None of these advisories had been reported
   against VyCTL itself.
-- Security reports now go to cert@cert.ke and info@xcobean.co.ke, or through GitHub private vulnerability
+- Security reports now go to info@xcobean.co.ke, or through GitHub private vulnerability
   reporting. `SECURITY.md` sets response and fix targets.
 - REST API now follows team access: tokens only see and acknowledge their own teams' nodes and alerts (admins still see all). Before this, any valid token could read every node and acknowledge any alert.
 - `GET /api/v1/alerts` caps `limit` at 500.

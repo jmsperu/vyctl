@@ -26,6 +26,9 @@ jobs:
       (github.event_name != 'pull_request' ||
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, linux, vyctl]
+    # Dependabot branches bring in new third-party code, so their runs wait for
+    # a maintainer to approve them in the dependabot-review environment.
+    environment: ${{ (github.actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]') && 'dependabot-review' || '' }}
     timeout-minutes: 25
     env:
       COMPOSER_NO_INTERACTION: '1'
@@ -43,17 +46,18 @@ jobs:
           node -v
           npm -v
 
-      - name: Install PHP dependencies
-        run: composer install --no-progress --prefer-dist
-
-      - name: Install JavaScript dependencies
-        run: npm ci --no-audit
-
+      # Audit the lock files before installing anything.
       - name: Audit PHP dependencies
         run: composer audit --locked
 
       - name: Audit JavaScript dependencies
         run: npm audit --audit-level=moderate
+
+      - name: Install PHP dependencies
+        run: composer install --no-progress --prefer-dist
+
+      - name: Install JavaScript dependencies
+        run: npm ci --no-audit --ignore-scripts
 
       - name: Prepare environment
         run: |
@@ -62,7 +66,9 @@ jobs:
 
       - name: PHP style (Pint, changed files)
         if: github.event_name == 'pull_request'
-        run: ./vendor/bin/pint --test --diff="origin/${{ github.base_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: ./vendor/bin/pint --test --diff="origin/${BASE_REF}"
 
       - name: PHP static analysis (Larastan)
         run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
