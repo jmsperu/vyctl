@@ -12,7 +12,7 @@
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "phpseclib/phpseclib": "~3.0",
-        "pragmarx/google2fa-laravel": "^2.3",
+        "pragmarx/google2fa-laravel": "^3.0",
         "tightenco/ziggy": "^2.6"
     },
     "require-dev": {
