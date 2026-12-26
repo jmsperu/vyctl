@@ -103,7 +103,7 @@ VyCTL has a token-authenticated REST API for scripts and monitoring tools. See [
 - **Bugs and feature requests**: open a [GitHub issue](https://github.com/jmsperu/vyctl/issues).
   Include your VyCTL version or commit, your VyOS version, and the steps to reproduce.
 - **Questions**: use [GitHub Discussions](https://github.com/jmsperu/vyctl/discussions).
-- **Security vulnerabilities**: do not open a public issue. Email info@xcobean.co.ke, or use
+- **Security vulnerabilities**: do not open a public issue. Email cert@cert.ke and info@xcobean.co.ke, or use
   [GitHub private vulnerability reporting](https://github.com/jmsperu/vyctl/security). See
   [SECURITY.md](SECURITY.md).
 

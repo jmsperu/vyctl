@@ -14,7 +14,7 @@ Open a [GitHub issue](https://github.com/jmsperu/vyctl/issues) with:
 We aim to reply to new issues within 7 days.
 
 **Security problems must not go in public issues.** Follow [SECURITY.md](SECURITY.md) instead
-(email info@xcobean.co.ke, or use GitHub private vulnerability reporting).
+(email cert@cert.ke and info@xcobean.co.ke, or use GitHub private vulnerability reporting).
 
 ## Suggesting a feature
 
