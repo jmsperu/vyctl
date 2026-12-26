@@ -1,0 +1,84 @@
+name: CI
+
+# Runs on our own self-hosted runner (label `vyctl`), never on GitHub-hosted
+# machines. This repository is public, so code from forks must never run on
+# that machine: pull requests run only when the branch is in this repository
+# (maintainers and Dependabot). Fork pull requests are checked by a maintainer
+# who pushes the branch here, and every merge to main runs the full checks.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    if: >-
+      github.repository == 'jmsperu/vyctl' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, linux, vyctl]
+    timeout-minutes: 25
+    env:
+      COMPOSER_NO_INTERACTION: '1'
+      npm_config_fund: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Tool versions
+        run: |
+          php -v | head -1
+          composer --version
+          node -v
+          npm -v
+
+      - name: Install PHP dependencies
+        run: composer install --no-progress --prefer-dist
+
+      - name: Install JavaScript dependencies
+        run: npm ci --no-audit
+
+      - name: Audit PHP dependencies
+        run: composer audit --locked
+
+      - name: Audit JavaScript dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: PHP style (Pint, changed files)
+        if: github.event_name == 'pull_request'
+        run: ./vendor/bin/pint --test --diff="origin/${{ github.base_ref }}"
+
+      - name: PHP static analysis (Larastan)
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: JavaScript lint (ESLint)
+        run: npm run lint
+
+      - name: PHP tests
+        run: php artisan test
+
+      - name: JavaScript tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Remove environment file
+        if: always()
+        run: rm -f .env

@@ -1,5 +1,6 @@
 # VyCTL
 
+[![CI](https://github.com/jmsperu/vyctl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jmsperu/vyctl/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![VyOS](https://img.shields.io/badge/VyOS-1.4%2B-orange.svg)](https://vyos.io)
 [![Live demo](https://img.shields.io/badge/demo-vyctl.com-2563eb.svg)](https://vyctl.com)
@@ -73,6 +74,20 @@ php artisan migrate --seed
 composer dev   # serves app + queue + vite
 ```
 
+Requirements: PHP 8.2 or newer (8.4 recommended), Composer 2, Node.js 20 or newer. SQLite is enough for
+development; use PostgreSQL in production.
+
+## Running the tests
+
+```bash
+php artisan test    # PHP tests (PHPUnit, in-memory SQLite, no router needed)
+npm test            # JavaScript unit tests (node:test)
+npm run lint        # ESLint
+./vendor/bin/phpstan analyse   # PHP static analysis
+```
+
+Our CI runs these, plus `composer audit` and `npm audit`, on every change to `main`.
+
 ## REST API
 
 VyCTL has a token-authenticated REST API for scripts and monitoring tools. See [docs/API.md](docs/API.md).
@@ -82,11 +97,26 @@ VyCTL has a token-authenticated REST API for scripts and monitoring tools. See [
 - Router credentials are stored encrypted at rest.
 - API tokens carry granular abilities (`nodes:read`, `alerts:write`, ...) enforced by middleware.
 - Rate limiting on webhooks, setup and public endpoints; CSP shipped in the nginx config.
-- Found a vulnerability? Please email security@xcobean.com rather than opening a public issue.
+
+## Reporting bugs and getting help
+
+- **Bugs and feature requests**: open a [GitHub issue](https://github.com/jmsperu/vyctl/issues).
+  Include your VyCTL version or commit, your VyOS version, and the steps to reproduce.
+- **Questions**: use [GitHub Discussions](https://github.com/jmsperu/vyctl/discussions).
+- **Security vulnerabilities**: do not open a public issue. Email cert@cert.ke and info@xcobean.co.ke, or use
+  [GitHub private vulnerability reporting](https://github.com/jmsperu/vyctl/security). See
+  [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, the coding standards
+and the test policy, and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[Apache License 2.0](LICENSE) - Copyright (c) 2026 James Peru, Xcobean Systems Ltd.
+VyCTL is free and open-source software under the [Apache License 2.0](LICENSE).
+Copyright (c) 2026 James Peru, Xcobean Systems Limited. See [NOTICE](NOTICE).
 
 VyOS is a registered trademark of VyOS Inc. This project is not affiliated
 with or endorsed by VyOS Inc.

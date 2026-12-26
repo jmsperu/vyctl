@@ -26,10 +26,10 @@ const managementAddress = ref(props.lldpConfig?.['management-address'] || '');
 const snmpEnable = ref(props.lldpConfig?.snmp?.enable !== undefined);
 
 const legacyProtocols = ref({
-    cdp: !!props.lldpConfig?.['legacy-protocols']?.cdp !== undefined && props.lldpConfig?.['legacy-protocols']?.cdp !== undefined,
-    edp: !!props.lldpConfig?.['legacy-protocols']?.edp !== undefined && props.lldpConfig?.['legacy-protocols']?.edp !== undefined,
-    fdp: !!props.lldpConfig?.['legacy-protocols']?.fdp !== undefined && props.lldpConfig?.['legacy-protocols']?.fdp !== undefined,
-    sonmp: !!props.lldpConfig?.['legacy-protocols']?.sonmp !== undefined && props.lldpConfig?.['legacy-protocols']?.sonmp !== undefined,
+    cdp: props.lldpConfig?.['legacy-protocols']?.cdp !== undefined,
+    edp: props.lldpConfig?.['legacy-protocols']?.edp !== undefined,
+    fdp: props.lldpConfig?.['legacy-protocols']?.fdp !== undefined,
+    sonmp: props.lldpConfig?.['legacy-protocols']?.sonmp !== undefined,
 });
 
 // Simplify: check if legacy-protocols has each key
