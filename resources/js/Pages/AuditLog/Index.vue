@@ -18,7 +18,7 @@ const dateTo = ref(props.filters?.date_to || '');
 
 let searchTimeout = null;
 
-watch(search, (val) => {
+watch(search, () => {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => applyFilters(), 400);
 });
@@ -64,6 +64,16 @@ function statusColor(status) {
     return status === 'success'
         ? 'bg-green-100 text-green-700'
         : 'bg-red-100 text-red-700';
+}
+
+// Laravel pagination labels contain HTML entities (&laquo; Previous, Next &raquo;).
+// Decode the known ones and render them as text, not raw HTML.
+function paginationLabel(label) {
+    return String(label ?? '')
+        .replaceAll('&laquo;', '\u00AB')
+        .replaceAll('&raquo;', '\u00BB')
+        .replaceAll('&hellip;', '\u2026')
+        .replaceAll('&amp;', '&');
 }
 
 function formatTime(dateStr) {
@@ -220,14 +230,12 @@ function formatTime(dateStr) {
                             :class="link.active
                                 ? 'bg-primary-600 text-white border-primary-600'
                                 : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'"
-                            v-html="link.label"
                             preserve-state
-                        />
+                        >{{ paginationLabel(link.label) }}</Link>
                         <span
                             v-else
                             class="px-3 py-1.5 text-xs text-gray-400 border border-transparent"
-                            v-html="link.label"
-                        />
+                        >{{ paginationLabel(link.label) }}</span>
                     </template>
                 </div>
             </div>

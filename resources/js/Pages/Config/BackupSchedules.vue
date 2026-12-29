@@ -2,7 +2,6 @@
 import { ref, reactive, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import axios from 'axios';
 
 defineOptions({ layout: AppLayout });
 
