@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick, shallowRef } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import AppLayout from '../Layouts/AppLayout.vue';
 import MacVendor from '../Components/MacVendor.vue';
 import IpInfo from '../Components/IpInfo.vue';
